@@ -1417,5 +1417,35 @@
 
   </footer>
 
+  <!-- ==========================================
+       SCREENSHOT LIGHTBOX
+  =========================================== -->
+
+  <dialog
+    id="lightbox"
+    class="lightbox"
+    closedby="any"
+    aria-labelledby="lightbox-caption"
+  >
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+
+      <form method="dialog">
+        <button
+          type="submit"
+          class="lightbox-close"
+          aria-label="Close image preview"
+          autofocus
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </form>
+    </div>
+
+    <figure class="lightbox-stage">
+      <img id="lightbox-image" src="" alt="">
+    </figure>
+  </dialog>
+
 </body>
 </html>

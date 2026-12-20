@@ -291,3 +291,147 @@ if (yearElement) {
 }
 
 setLanguage(getSavedLanguage(), false);
+
+/* ==========================================
+   Screenshot lightbox
+   ========================================== */
+
+(function initScreenshotLightbox() {
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImage = document.getElementById("lightbox-image");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  const lightboxClose = lightbox?.querySelector(".lightbox-close");
+
+  if (
+    !(lightbox instanceof HTMLDialogElement) ||
+    !(lightboxImage instanceof HTMLImageElement) ||
+    !lightboxCaption
+  ) {
+    return;
+  }
+
+  let activeTrigger = null;
+
+  function getLocalizedCaption(image) {
+    const isPersian = root.lang === "fa";
+    return (
+      (isPersian ? image.dataset.altFa : image.dataset.altEn) ||
+      image.alt ||
+      ""
+    );
+  }
+
+  function openLightbox(image) {
+    if (!image.classList.contains("is-zoomable")) {
+      return;
+    }
+
+    const caption = getLocalizedCaption(image);
+    activeTrigger = image;
+
+    lightboxImage.src = image.currentSrc || image.src;
+    lightboxImage.alt = caption;
+    lightboxCaption.textContent = caption;
+
+    if (lightboxClose) {
+      lightboxClose.setAttribute(
+        "aria-label",
+        root.lang === "fa"
+          ? "بستن پیش‌نمایش تصویر"
+          : "Close image preview"
+      );
+    }
+
+    if (!lightbox.open) {
+      lightbox.showModal();
+    }
+  }
+
+  function enableZoom(image) {
+    if (
+      image.style.display === "none" ||
+      image.naturalWidth === 0
+    ) {
+      return;
+    }
+
+    image.classList.add("is-zoomable");
+    image.setAttribute("tabindex", "0");
+    image.setAttribute("role", "button");
+  }
+
+  function disableZoom(image) {
+    image.classList.remove("is-zoomable");
+    image.removeAttribute("tabindex");
+    image.removeAttribute("role");
+  }
+
+  document
+    .querySelectorAll(".screenshot-frame img")
+    .forEach((image) => {
+      if (image.complete) {
+        if (image.naturalWidth > 0) {
+          enableZoom(image);
+        } else {
+          disableZoom(image);
+        }
+      } else {
+        image.addEventListener("load", () => enableZoom(image), {
+          once: true
+        });
+      }
+
+      image.addEventListener("error", () => disableZoom(image));
+
+      image.addEventListener("click", () => openLightbox(image));
+
+      image.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openLightbox(image);
+        }
+      });
+    });
+
+  // Fallback light-dismiss for browsers without native closedby="any"
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const isOutside = (event) => {
+      const rect = lightbox.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+
+    lightbox.addEventListener("pointerdown", (event) => {
+      pressedOutside = isOutside(event);
+    });
+
+    lightbox.addEventListener("pointerup", (event) => {
+      if (pressedOutside && isOutside(event)) {
+        lightbox.close();
+      }
+      pressedOutside = false;
+    });
+  }
+
+  lightbox.addEventListener("close", () => {
+    lightbox.returnValue = "";
+    lightboxImage.removeAttribute("src");
+    lightboxImage.alt = "";
+
+    if (
+      activeTrigger &&
+      activeTrigger.isConnected &&
+      document.activeElement !== activeTrigger
+    ) {
+      activeTrigger.focus();
+    }
+
+    activeTrigger = null;
+  });
+})();

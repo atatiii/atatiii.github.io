@@ -162,6 +162,31 @@
   .pixel-glitch-rtl--alt {
     animation-name: pixelGlitchRtlAlt;
   }
+
+  /* ---------- Segmented pixel scroll progress bar ---------- */
+  .pixel-scroll-fill {
+    will-change: transform;
+    mask-image: repeating-linear-gradient(
+      to right,
+      #000 0 6px,
+      transparent 6px 8px
+    );
+    -webkit-mask-image: repeating-linear-gradient(
+      to right,
+      #000 0 6px,
+      transparent 6px 8px
+    );
+  }
+
+  /* ---------- Stepped scroll-reveal entrance (About & Case Studies) ---------- */
+  .pixel-scroll-reveal {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .pixel-scroll-reveal.is-visible {
+    animation: pixelStepIn 240ms steps(3, end) var(--reveal-delay, 0ms) both;
+  }
 }
 
 /* Pixel utilities must never render Persian in Press Start 2P */
@@ -327,6 +352,17 @@
   }
 }
 
+@keyframes pixelStepIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ---------- CRT chromatic fringe on large display titles ----------
    Subtle RGB-split shadow, disabled under prefers-reduced-motion. */
 @layer utilities {
@@ -380,7 +416,10 @@
   }
 
   .pixel-glitch-rtl,
-  .pixel-glitch-rtl--alt {
+  .pixel-glitch-rtl--alt,
+  .pixel-scroll-reveal,
+  .pixel-scroll-reveal.is-visible {
+    animation: none;
     transform: none;
     text-shadow: none;
     filter: none;

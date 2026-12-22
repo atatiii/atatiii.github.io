@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { PixelRevealSection } from "../components/fx/PixelRevealSection";
+import { ScrambleText } from "../components/fx/ScrambleText";
 import { PixelBadge } from "../components/ui/PixelBadge";
 import { SITE_CONFIG, type LocalizedText } from "../data/site";
 import { SERVICES, TECH_STACK, type TechStackItem } from "../data/stack";
 import { LATIN_PIXEL_PROPS, useLanguage } from "../i18n/LanguageContext";
+import { playHover } from "../lib/sfx";
 
 interface StackCategory {
   readonly id: string;
@@ -64,6 +67,10 @@ const MANIFESTO = {
 export function AboutPage() {
   const { localize, t } = useLanguage();
   const { hash } = useLocation();
+  const [heroHovered, setHeroHovered] = useState(false);
+  const [hoveredApproach, setHoveredApproach] = useState<number | null>(null);
+  const [hoveredService, setHoveredService] = useState<string | null>(null);
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
 
   useEffect(() => {
     if (hash !== "#stack") return;
@@ -76,16 +83,26 @@ export function AboutPage() {
   return (
     <div className="flex flex-col gap-[40px] min-[1025px]:gap-[50px]">
       {/* Bio & engineering philosophy */}
-      <section className="flex flex-col gap-6 border-4 border-ink bg-page p-[var(--card-padding)]">
+      <section
+        onMouseEnter={() => setHeroHovered(true)}
+        onMouseLeave={() => setHeroHovered(false)}
+        className={[
+          "flex flex-col gap-6 border-4 bg-page p-[var(--card-padding)] transition-colors duration-200",
+          heroHovered ? "border-accent" : "border-ink",
+        ].join(" ")}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
-            03 / ABOUT
+          <span
+            className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
+            {...LATIN_PIXEL_PROPS}
+          >
+            <ScrambleText text="03 / ABOUT" active={heroHovered} as="span" />
           </span>
           <PixelBadge tone="soft">{localize(SITE_CONFIG.role)}</PixelBadge>
         </div>
 
         <h1 className="text-headline font-extrabold uppercase leading-[var(--lh-display)] text-ink">
-          {t.about.title}
+          <ScrambleText text={t.about.title} active={heroHovered} as="span" />
         </h1>
 
         <p className="max-w-3xl text-base leading-relaxed text-ink sm:text-lg">
@@ -101,156 +118,217 @@ export function AboutPage() {
             {t.about.approachTitle}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {t.about.approach.map((point, index) => (
-              <div
-                key={point}
-                className="flex flex-col gap-3 border-4 border-ink bg-soft p-5"
-              >
-                <span className="pixel-label text-[10px] text-accent" {...LATIN_PIXEL_PROPS}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="text-sm font-bold leading-relaxed text-ink">{point}</p>
-              </div>
-            ))}
+            {t.about.approach.map((point, index) => {
+              const isCardHovered = hoveredApproach === index;
+              return (
+                <div
+                  key={point}
+                  onMouseEnter={() => {
+                    playHover();
+                    setHoveredApproach(index);
+                  }}
+                  onMouseLeave={() => setHoveredApproach((cur) => (cur === index ? null : cur))}
+                  className={[
+                    "flex flex-col gap-3 border-4 bg-soft p-5 transition-colors duration-200",
+                    isCardHovered ? "border-accent" : "border-ink",
+                  ].join(" ")}
+                >
+                  <span
+                    className="pixel-label overflow-visible text-[12px] leading-[1.45] text-accent"
+                    {...LATIN_PIXEL_PROPS}
+                  >
+                    <ScrambleText
+                      text={String(index + 1).padStart(2, "0")}
+                      active={isCardHovered}
+                      as="span"
+                    />
+                  </span>
+                  <p className="text-sm font-bold leading-relaxed text-ink">{point}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Centered 3-tone manifesto intro with sparse ambient pixel squares */}
-      <section className="relative overflow-hidden py-8 text-center sm:py-12">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute start-6 top-4 h-1.5 w-1.5 bg-ink-20"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute end-10 top-6 h-1.5 w-1.5 bg-accent/60"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-5 start-14 h-1 w-1 bg-ink-40"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-6 end-8 h-1.5 w-1.5 bg-ink-20"
-        />
+      {/* Centered 3-tone manifesto intro with stepped scroll-reveal */}
+      <PixelRevealSection>
+        <section className="relative overflow-hidden py-8 text-center sm:py-12">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute start-6 top-4 h-1.5 w-1.5 bg-ink-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute end-10 top-6 h-1.5 w-1.5 bg-accent/60"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-5 start-14 h-1 w-1 bg-ink-40"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-6 end-8 h-1.5 w-1.5 bg-ink-20"
+          />
 
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4">
-          <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
-            {localize(MANIFESTO.lead)}
-          </p>
-          <p className="max-w-2xl text-base font-medium leading-relaxed text-ink-muted sm:text-xl">
-            {localize(MANIFESTO.middle)}
-          </p>
-          <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
-            {localize(MANIFESTO.punchline)}
-          </p>
-        </div>
-      </section>
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4">
+            <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
+              {localize(MANIFESTO.lead)}
+            </p>
+            <p className="max-w-2xl text-base font-medium leading-relaxed text-ink-muted sm:text-xl">
+              {localize(MANIFESTO.middle)}
+            </p>
+            <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
+              {localize(MANIFESTO.punchline)}
+            </p>
+          </div>
+        </section>
+      </PixelRevealSection>
 
       {/* Services bento grid */}
-      <section className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-title font-extrabold uppercase text-ink">
-            {t.about.servicesTitle}
-          </h2>
-          <span className="pixel-label text-[10px] text-ink-muted" {...LATIN_PIXEL_PROPS}>
-            {String(SERVICES.length).padStart(2, "0")} SERVICES
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-[40px] lg:grid-cols-3">
-          {SERVICES.map((service) => (
-            <article
-              key={service.id}
-              className="flex flex-col gap-4 border-4 border-ink bg-soft p-[var(--card-padding)]"
-            >
-              <PixelBadge tone="solid" pixel className="w-fit">
-                {service.index}
-              </PixelBadge>
-              <h3 className="text-xl font-extrabold text-ink">{localize(service.title)}</h3>
-              <p className="flex-1 text-sm leading-relaxed text-ink-muted">
-                {localize(service.description)}
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-2" dir="ltr" lang="en">
-                {service.tags.map((tag) => (
-                  <PixelBadge key={tag} tone="default">
-                    {tag}
-                  </PixelBadge>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Categorized stack matrix (#stack) */}
-      <section id="stack" className="flex scroll-mt-24 flex-col gap-6">
-        <div className="flex flex-col gap-2">
+      <PixelRevealSection>
+        <section className="flex flex-col gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-title font-extrabold uppercase text-ink">
-              {t.about.stackTitle}
+              {t.about.servicesTitle}
             </h2>
-            <span className="pixel-label text-[10px] text-ink-muted" {...LATIN_PIXEL_PROPS}>
-              {String(TECH_STACK.length).padStart(2, "0")} TOOLS
+            <span
+              className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
+              {...LATIN_PIXEL_PROPS}
+            >
+              {String(SERVICES.length).padStart(2, "0")} SERVICES
             </span>
           </div>
-          <p className="max-w-2xl text-sm text-ink-muted sm:text-base">
-            {t.about.stackDescription}
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 gap-[40px] lg:grid-cols-3">
-          {STACK_CATEGORIES.map((category) => {
-            const items = getItemsForCategory(category);
-            return (
-              <div
-                key={category.id}
-                className="flex flex-col gap-5 border-4 border-ink bg-page p-6"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="pixel-label text-[10px] text-ink-muted" {...LATIN_PIXEL_PROPS}>
-                      {category.code}
-                    </span>
-                    <h3 className="text-base font-extrabold uppercase text-ink">
-                      {localize(category.title)}
-                    </h3>
-                  </div>
-                  <PixelBadge tone="soft" pixel>
-                    {String(items.length).padStart(2, "0")}
+          <div className="grid grid-cols-1 gap-[40px] lg:grid-cols-3">
+            {SERVICES.map((service) => {
+              const isHovered = hoveredService === service.id;
+              return (
+                <article
+                  key={service.id}
+                  onMouseEnter={() => {
+                    playHover();
+                    setHoveredService(service.id);
+                  }}
+                  onMouseLeave={() =>
+                    setHoveredService((cur) => (cur === service.id ? null : cur))
+                  }
+                  className={[
+                    "flex flex-col gap-4 border-4 bg-soft p-[var(--card-padding)] transition-colors duration-200",
+                    isHovered ? "border-accent" : "border-ink",
+                  ].join(" ")}
+                >
+                  <PixelBadge tone="solid" pixel className="w-fit">
+                    <ScrambleText text={service.index} active={isHovered} as="span" />
                   </PixelBadge>
-                </div>
+                  <h3 className="text-xl font-extrabold text-ink">
+                    <ScrambleText text={localize(service.title)} active={isHovered} as="span" />
+                  </h3>
+                  <p className="flex-1 text-sm leading-relaxed text-ink-muted">
+                    {localize(service.description)}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-2" dir="ltr" lang="en">
+                    {service.tags.map((tag) => (
+                      <PixelBadge key={tag} tone="default">
+                        <ScrambleText text={tag} active={isHovered} as="span" />
+                      </PixelBadge>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </PixelRevealSection>
 
-                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" dir="ltr" lang="en">
-                  {items.map((item) => (
-                    <li
-                      key={item.name}
-                      className={[
-                        "flex items-center justify-between gap-2 border-2 border-ink px-3 py-2.5 text-sm font-bold",
-                        item.featured
-                          ? "bg-ink text-on-ink sm:col-span-2"
-                          : "bg-soft text-ink",
-                      ].join(" ")}
-                    >
-                      <span>{item.name}</span>
+      {/* Categorized stack matrix (#stack) */}
+      <PixelRevealSection id="stack" className="scroll-mt-24">
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-title font-extrabold uppercase text-ink">
+                {t.about.stackTitle}
+              </h2>
+              <span
+                className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
+                {...LATIN_PIXEL_PROPS}
+              >
+                {String(TECH_STACK.length).padStart(2, "0")} TOOLS
+              </span>
+            </div>
+            <p className="max-w-2xl text-sm text-ink-muted sm:text-base">
+              {t.about.stackDescription}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-[40px] lg:grid-cols-3">
+            {STACK_CATEGORIES.map((category) => {
+              const items = getItemsForCategory(category);
+              const isCatHovered = hoveredCategory === category.id;
+              return (
+                <div
+                  key={category.id}
+                  onMouseEnter={() => {
+                    playHover();
+                    setHoveredCategory(category.id);
+                  }}
+                  onMouseLeave={() =>
+                    setHoveredCategory((cur) => (cur === category.id ? null : cur))
+                  }
+                  className={[
+                    "flex flex-col gap-5 border-4 bg-page p-6 transition-colors duration-200",
+                    isCatHovered ? "border-accent" : "border-ink",
+                  ].join(" ")}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
                       <span
-                        className={[
-                          "pixel-label text-[10px]",
-                          item.featured ? "text-on-ink/80" : "text-ink-muted",
-                        ].join(" ")}
+                        className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
                         {...LATIN_PIXEL_PROPS}
                       >
-                        {item.symbol}
+                        <ScrambleText text={category.code} active={isCatHovered} as="span" />
                       </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                      <h3 className="text-base font-extrabold uppercase text-ink">
+                        <ScrambleText
+                          text={localize(category.title)}
+                          active={isCatHovered}
+                          as="span"
+                        />
+                      </h3>
+                    </div>
+                    <PixelBadge tone="soft" pixel>
+                      {String(items.length).padStart(2, "0")}
+                    </PixelBadge>
+                  </div>
+
+                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" dir="ltr" lang="en">
+                    {items.map((item) => (
+                      <li
+                        key={item.name}
+                        onMouseEnter={() => playHover()}
+                        className={[
+                          "flex items-center justify-between gap-2 border-2 border-ink px-3 py-2.5 text-sm font-bold transition-colors duration-150",
+                          item.featured
+                            ? "bg-ink text-on-ink sm:col-span-2"
+                            : "bg-soft text-ink hover:bg-ink hover:text-on-ink",
+                        ].join(" ")}
+                      >
+                        <span>{item.name}</span>
+                        <span
+                          className="pixel-label overflow-visible text-[10px] leading-[1.45] opacity-75"
+                          {...LATIN_PIXEL_PROPS}
+                        >
+                          {item.symbol}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </PixelRevealSection>
     </div>
   );
 }

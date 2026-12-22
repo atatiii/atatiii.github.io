@@ -5,6 +5,7 @@ import { LATIN_PIXEL_PROPS, useLanguage } from "../../i18n/LanguageContext";
 import { playClick, playHover, playOpen, playToggle } from "../../lib/sfx";
 import { useSfx } from "../../lib/sfx";
 import { useTheme } from "../../lib/theme";
+import { PixelScrollBar } from "../fx/PixelScrollBar";
 import { ScrambleText } from "../fx/ScrambleText";
 
 export interface HeaderProps {
@@ -244,6 +245,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
           </button>
         </div>
       </div>
+      <PixelScrollBar />
     </header>
   );
 }

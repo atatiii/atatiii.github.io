@@ -6,6 +6,7 @@ import { PixelBadge } from "../components/ui/PixelBadge";
 import { PixelButton } from "../components/ui/PixelButton";
 import { PixelMosaicCanvas } from "../components/fx/PixelMosaicCanvas";
 import { PixelRevealImage } from "../components/fx/PixelRevealImage";
+import { PixelRevealSection } from "../components/fx/PixelRevealSection";
 import { ScrambleText } from "../components/fx/ScrambleText";
 import { PROJECTS } from "../data/projects";
 import { SITE_CONFIG } from "../data/site";
@@ -268,33 +269,31 @@ export function ProjectDetailPage() {
               </figure>
             )}
 
-            {/* Frameless caseRows sections */}
+            {/* Frameless caseRows sections with stepped scroll-reveal */}
             {project.caseRows.map((row, idx) => {
               const headingText = isLatin
-                ? ["WORKFLOW", "FEATURES", "ARCHITECTURE", "CAPABILITIES", "HARDENING"][idx] ??
-                  localize(row.label).toUpperCase()
+                ? localize(row.label).toUpperCase()
                 : localize(row.label);
-              const bodyText = localize(row.body);
-              const sentences = isLatin
-                ? bodyText.split(/(?<=\.)\s+/).filter(Boolean)
-                : [bodyText];
 
               return (
-                <section
+                <PixelRevealSection
                   key={row.label.en}
-                  className="flex flex-col gap-4 border-t border-ink-20 pt-8"
+                  delayMs={idx * 45}
+                  className="border-t border-ink-20 pt-8"
                 >
-                  <EditorialHeading index={String(idx + 1).padStart(2, "0")} isLatin={isLatin}>
-                    {headingText}
-                  </EditorialHeading>
-                  <ul className="flex flex-col gap-3">
-                    {sentences.map((sentence, i) => (
-                      <EditorialBullet key={i} isLatin={isLatin}>
-                        {sentence}
-                      </EditorialBullet>
-                    ))}
-                  </ul>
-                </section>
+                  <section className="flex flex-col gap-4">
+                    <EditorialHeading index={String(idx + 1).padStart(2, "0")} isLatin={isLatin}>
+                      {headingText}
+                    </EditorialHeading>
+                    <ul className="space-y-3">
+                      {row.bullets.map((bullet) => (
+                        <EditorialBullet key={bullet.en} isLatin={isLatin}>
+                          {localize(bullet)}
+                        </EditorialBullet>
+                      ))}
+                    </ul>
+                  </section>
+                </PixelRevealSection>
               );
             })}
           </div>

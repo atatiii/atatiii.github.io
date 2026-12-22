@@ -1,0 +1,228 @@
+/* =========================================================================
+   PIXEL-CRAFT MECHANICS — atatiii.github.io
+   Source of truth: _ref/AUDIT_AND_EXTRACT.md §3 (noeinoi.com CSS recipes)
+   ========================================================================= */
+
+@layer components {
+  /* ---------- Pixel labels (Latin/numeric only) ----------
+     Render Latin/numeric pixel text with lang="en" dir="ltr".
+     Any pixel label resolving to Persian switches to Vazirmatn. */
+  .pixel-label {
+    font-family: var(--font-stack-pixel);
+    font-size: var(--text-pixel, 0.625rem);
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    font-synthesis: none;
+  }
+
+  .pixel-label:lang(fa) {
+    font-family: var(--font-stack-fa);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.6;
+    text-transform: none;
+  }
+
+  /* ---------- Crisp pixel rendering ---------- */
+  .pixelated {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* ---------- Thick 0-radius pixel frames (4px controls / 5px indicators) ---------- */
+  .pixel-frame {
+    border: var(--border-pixel) solid var(--ink);
+    border-radius: 0;
+    box-sizing: border-box;
+  }
+
+  .pixel-frame--heavy {
+    border-width: var(--border-heavy);
+  }
+
+  /* Hover lift used by square header toggles (noeinoi: top -2.5px → -6.5px, scale 1.1) */
+  .pixel-lift {
+    transition:
+      transform var(--duration-sm) ease,
+      background-color var(--duration-sm) ease,
+      color var(--duration-sm) ease;
+  }
+
+  .pixel-lift:hover {
+    transform: translateY(-4px) scale(1.06);
+  }
+
+  .pixel-lift:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ---------- Trailing 5-dot LED marquee (active nav underline) ----------
+     Markup:
+       <span class="pixel-marquee" aria-hidden="true">
+         <span class="pixel-marquee__dot"></span> ×5
+       </span>
+     Parent must be position: relative. */
+  .pixel-marquee {
+    position: absolute;
+    inset-block-end: calc(var(--pixel-size) * -1);
+    inset-inline-start: 0;
+    inline-size: calc(100% - var(--pixel-size));
+    block-size: var(--pixel-size);
+    overflow: hidden;
+    pointer-events: none;
+    color: currentColor;
+  }
+
+  /* Dots animate a physical edge (left in LTR, right in RTL) so travel always
+     follows reading direction. */
+  .pixel-marquee__dot {
+    position: absolute;
+    inset-block-start: 0;
+    left: calc(var(--pixel-size) * -1);
+    inline-size: var(--pixel-size);
+    block-size: var(--pixel-size);
+    background-color: currentColor;
+    animation: pixelMarqueeSlide var(--duration-marquee) linear infinite backwards;
+  }
+
+  .pixel-marquee__dot:nth-child(1) { opacity: 0.2; animation-delay: 0.8s; }
+  .pixel-marquee__dot:nth-child(2) { opacity: 0.4; animation-delay: 0.6s; }
+  .pixel-marquee__dot:nth-child(3) { opacity: 0.6; animation-delay: 0.4s; }
+  .pixel-marquee__dot:nth-child(4) { opacity: 0.8; animation-delay: 0.2s; }
+  .pixel-marquee__dot:nth-child(5) { opacity: 1;   animation-delay: 0s;   }
+
+  [dir="rtl"] .pixel-marquee__dot {
+    left: auto;
+    right: calc(var(--pixel-size) * -1);
+    animation-name: pixelMarqueeSlideRtl;
+  }
+
+  /* Explicit LTR islands nested inside RTL pages */
+  [dir="rtl"] [dir="ltr"] .pixel-marquee__dot {
+    left: calc(var(--pixel-size) * -1);
+    right: auto;
+    animation-name: pixelMarqueeSlide;
+  }
+
+  /* ---------- Stepped pixel reveal (MobileMenu, Lightbox) ---------- */
+  .pixel-reveal {
+    animation: modalPixelReveal var(--duration-reveal) steps(1, end) both;
+  }
+
+  .pixel-backdrop-in {
+    animation: pixelBackdropIn var(--duration-md) var(--ease-pixel) both;
+  }
+
+  /* ---------- LEDs (decorative) ---------- */
+  .led {
+    --led-color: var(--led-green);
+    display: inline-block;
+    flex: none;
+    inline-size: var(--led-size, 8px);
+    block-size: var(--led-size, 8px);
+    background-color: var(--led-color);
+    color: var(--led-color);
+  }
+
+  .led--green { --led-color: var(--led-green); }
+  .led--red   { --led-color: var(--led-red); }
+  .led--amber { --led-color: var(--led-amber); }
+
+  .led--blink {
+    animation: ledBlink 1s steps(1, end) infinite;
+  }
+}
+
+/* Pixel utilities must never render Persian in Press Start 2P */
+@layer utilities {
+  .font-pixel:lang(fa) {
+    font-family: var(--font-stack-fa);
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes pixelMarqueeSlide {
+  0%   { left: calc(var(--pixel-size) * -1); }
+  100% { left: calc(100% + var(--pixel-size)); }
+}
+
+@keyframes pixelMarqueeSlideRtl {
+  0%   { right: calc(var(--pixel-size) * -1); }
+  100% { right: calc(100% + var(--pixel-size)); }
+}
+
+@keyframes modalPixelReveal {
+  0%   { clip-path: inset(50% 50% 50% 50%); opacity: 1; }
+  5%   { clip-path: inset(45% 45% 45% 45%); }
+  12%  { clip-path: inset(40% 40% 40% 40%); }
+  20%  { clip-path: inset(35% 35% 35% 35%); }
+  30%  { clip-path: inset(30% 30% 30% 30%); }
+  42%  { clip-path: inset(25% 25% 25% 25%); }
+  55%  { clip-path: inset(20% 20% 20% 20%); }
+  68%  { clip-path: inset(15% 15% 15% 15%); }
+  80%  { clip-path: inset(10% 10% 10% 10%); }
+  90%  { clip-path: inset(5% 5% 5% 5%); }
+  100% { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
+}
+
+@keyframes pixelBackdropIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Generalized from noeinoi's SVG ledBlink (fill + drop-shadow) */
+@keyframes ledBlink {
+  0%, 50% {
+    opacity: 1;
+    fill: var(--led-color, var(--led-red));
+    filter: drop-shadow(0 0 2px var(--led-color, var(--led-red)));
+  }
+  51%, 100% {
+    opacity: 0.55;
+    fill: var(--led-red-dim);
+    filter: none;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
+  }
+
+  /* Static solid underline replaces the moving marquee */
+  .pixel-marquee {
+    background-color: currentColor;
+  }
+
+  .pixel-marquee__dot {
+    display: none;
+    animation: none;
+  }
+
+  .pixel-reveal,
+  .pixel-backdrop-in,
+  .animate-pixel-reveal {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .led--blink,
+  .animate-led-blink {
+    animation: none;
+  }
+
+  .pixel-lift,
+  .pixel-lift:hover,
+  .pixel-lift:active {
+    transition: none;
+    transform: none;
+  }
+}

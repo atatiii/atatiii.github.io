@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Reference extractions (read-only local reference)
+_ref/
+
+# Logs & OS junk
+npm-debug.log*
+.DS_Store
+Thumbs.db

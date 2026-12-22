@@ -88,6 +88,8 @@ export function ProjectCard({
             active={isHovered}
             className="h-full w-full"
             objectFit="cover"
+            objectPosition={project.screenshot.trimRight ? "left" : "center"}
+            trimRight={project.screenshot.trimRight}
           />
         ) : (
           <PixelArtwork
@@ -105,8 +107,9 @@ export function ProjectCard({
           isHovered ? "opacity-100" : "opacity-0",
         ].join(" ")}
         style={{
-          background:
-            "linear-gradient(to top, color-mix(in srgb, var(--vibe-bg) 94%, #000) 0%, color-mix(in srgb, var(--vibe-bg) 62%, transparent) 55%, color-mix(in srgb, var(--vibe-bg) 35%, transparent) 100%)",
+          background: project.screenshot?.lightScrim
+            ? "linear-gradient(to top, color-mix(in srgb, var(--vibe-bg) 72%, #000) 0%, color-mix(in srgb, var(--vibe-bg) 18%, transparent) 44%, transparent 100%)"
+            : "linear-gradient(to top, color-mix(in srgb, var(--vibe-bg) 94%, #000) 0%, color-mix(in srgb, var(--vibe-bg) 62%, transparent) 55%, color-mix(in srgb, var(--vibe-bg) 35%, transparent) 100%)",
         }}
       />
 

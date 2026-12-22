@@ -27,6 +27,9 @@ export interface PixelRevealImageProps {
   readonly height?: number;
   readonly className?: string;
   readonly objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
+  readonly objectPosition?: "center" | "left";
+  /** Trim ~10px from the far-right edge (e.g. captured scrollbar sliver) inside overflow-hidden. */
+  readonly trimRight?: boolean;
 }
 
 const BLOCK_SIZES = [28, 14, 7, 3, 1] as const;
@@ -57,23 +60,27 @@ function computeSourceRect(
   dstW: number,
   dstH: number,
   fit: NonNullable<PixelRevealImageProps["objectFit"]>,
+  position: NonNullable<PixelRevealImageProps["objectPosition"]>,
+  trimRight: boolean,
 ): SourceRect {
-  if (natW <= 0 || natH <= 0 || dstW <= 0 || dstH <= 0 || fit === "fill" || fit === "none") {
-    return { sx: 0, sy: 0, sw: natW, sh: natH };
+  const usableW = trimRight && natW > 20 ? natW - 10 : natW;
+  if (usableW <= 0 || natH <= 0 || dstW <= 0 || dstH <= 0 || fit === "fill" || fit === "none") {
+    return { sx: 0, sy: 0, sw: usableW, sh: natH };
   }
-  const natAspect = natW / natH;
+  const natAspect = usableW / natH;
   const dstAspect = dstW / dstH;
 
   if (fit === "cover") {
     if (natAspect > dstAspect) {
       const sw = natH * dstAspect;
-      return { sx: (natW - sw) / 2, sy: 0, sw, sh: natH };
+      const sx = position === "left" ? 0 : (usableW - sw) / 2;
+      return { sx, sy: 0, sw, sh: natH };
     }
-    const sh = natW / dstAspect;
-    return { sx: 0, sy: (natH - sh) / 2, sw: natW, sh };
+    const sh = usableW / dstAspect;
+    return { sx: 0, sy: (natH - sh) / 2, sw: usableW, sh };
   }
 
-  return { sx: 0, sy: 0, sw: natW, sh: natH };
+  return { sx: 0, sy: 0, sw: usableW, sh: natH };
 }
 
 function paintCanvasFrame(
@@ -81,6 +88,8 @@ function paintCanvasFrame(
   img: HTMLImageElement,
   container: HTMLDivElement,
   objectFit: NonNullable<PixelRevealImageProps["objectFit"]>,
+  objectPosition: NonNullable<PixelRevealImageProps["objectPosition"]>,
+  trimRight: boolean,
   blockSize: number,
   jitterPx: number,
   off: HTMLCanvasElement,
@@ -102,7 +111,15 @@ function paintCanvasFrame(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  const srcRect = computeSourceRect(img.naturalWidth, img.naturalHeight, cssW, cssH, objectFit);
+  const srcRect = computeSourceRect(
+    img.naturalWidth,
+    img.naturalHeight,
+    cssW,
+    cssH,
+    objectFit,
+    objectPosition,
+    trimRight,
+  );
 
   if (blockSize <= 1) {
     ctx.imageSmoothingEnabled = true;
@@ -174,6 +191,8 @@ export function PixelRevealImage({
   height,
   className = "",
   objectFit = "cover",
+  objectPosition = "center",
+  trimRight = false,
 }: PixelRevealImageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -274,13 +293,13 @@ export function PixelRevealImage({
     }
 
     const off = getOffscreen();
-    paintCanvasFrame(canvas, img, container, objectFit, BLOCK_SIZES[0], 0, off);
+    paintCanvasFrame(canvas, img, container, objectFit, objectPosition, trimRight, BLOCK_SIZES[0], 0, off);
 
     const start = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / REVEAL_MS);
       const idx = Math.min(BLOCK_SIZES.length - 1, Math.floor(t * BLOCK_SIZES.length));
-      paintCanvasFrame(canvas, img, container, objectFit, BLOCK_SIZES[idx] ?? 1, 0, off);
+      paintCanvasFrame(canvas, img, container, objectFit, objectPosition, trimRight, BLOCK_SIZES[idx] ?? 1, 0, off);
       if (t < 1) {
         rafRef.current = requestAnimationFrame(step);
       } else {
@@ -296,7 +315,7 @@ export function PixelRevealImage({
         rafRef.current = null;
       }
     };
-  }, [isAnimating, runId, objectFit]);
+  }, [isAnimating, runId, objectFit, objectPosition, trimRight]);
 
   // Paint pending scroll spike immediately once the overlay canvas mounts.
   useEffect(() => {
@@ -306,8 +325,18 @@ export function PixelRevealImage({
     const img = imgRef.current;
     const container = containerRef.current;
     if (!spike || !canvas || !img || !container) return;
-    paintCanvasFrame(canvas, img, container, objectFit, spike.blockSize, spike.jitter, getOffscreen());
-  }, [scrollOverlayActive, objectFit]);
+    paintCanvasFrame(
+      canvas,
+      img,
+      container,
+      objectFit,
+      objectPosition,
+      trimRight,
+      spike.blockSize,
+      spike.jitter,
+      getOffscreen(),
+    );
+  }, [scrollOverlayActive, objectFit, objectPosition, trimRight]);
 
   // Passive scroll-velocity pixelation in scroll mode.
   useEffect(() => {
@@ -338,7 +367,7 @@ export function PixelRevealImage({
         const idx = Math.min(steps.length - 1, Math.floor(t * steps.length));
         const block = steps[idx] ?? 1;
         const jitter = Math.round(startJitter * (1 - t));
-        paintCanvasFrame(canvas, img, container, objectFit, block, jitter, off);
+        paintCanvasFrame(canvas, img, container, objectFit, objectPosition, trimRight, block, jitter, off);
         if (t < 1) {
           decayRafRef.current = requestAnimationFrame(tick);
         } else {
@@ -379,7 +408,17 @@ export function PixelRevealImage({
 
       const canvas = canvasRef.current;
       if (canvas) {
-        paintCanvasFrame(canvas, img, container, objectFit, spikeBlock, jitter, getOffscreen());
+        paintCanvasFrame(
+          canvas,
+          img,
+          container,
+          objectFit,
+          objectPosition,
+          trimRight,
+          spikeBlock,
+          jitter,
+          getOffscreen(),
+        );
       } else {
         setScrollOverlayActive(true);
       }
@@ -403,7 +442,7 @@ export function PixelRevealImage({
       }
       pendingSpikeRef.current = null;
     };
-  }, [mode, loaded, objectFit]);
+  }, [mode, loaded, objectFit, objectPosition, trimRight]);
 
   const showCanvas = isAnimating || scrollOverlayActive;
 
@@ -417,8 +456,16 @@ export function PixelRevealImage({
         height={height}
         onLoad={() => setLoaded(true)}
         decoding="async"
-        className="block h-full w-full opacity-100"
-        style={{ objectFit }}
+        className={[
+          "block h-full w-full opacity-100",
+          trimRight ? "origin-left scale-x-[1.01]" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={{
+          objectFit,
+          objectPosition: objectPosition === "left" ? "left center" : "center",
+        }}
       />
       {showCanvas && (
         <canvas

@@ -30,6 +30,11 @@ export interface ScrambleTextProps {
 }
 
 const GLYPHS = "!<>-_\\/[]{}—=+*^?#$%&@0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SHORT_GLYPHS = "01#X/%@[]";
+const SHORT_LEN_THRESHOLD = 12;
+const SHORT_CHAOS_MS = 220;
+const SHORT_RESOLVE_MS = 260;
+const FRAME_INTERVAL_MS = 35;
 
 function hasPersianOrArabic(text: string): boolean {
   // Arabic block + Supplement + Extended-A/B + Presentation Forms-A/B
@@ -39,8 +44,8 @@ function hasPersianOrArabic(text: string): boolean {
   );
 }
 
-function randomGlyph(): string {
-  return GLYPHS[Math.floor(Math.random() * GLYPHS.length)] ?? "!";
+function randomGlyph(charset: string): string {
+  return charset[Math.floor(Math.random() * charset.length)] ?? "#";
 }
 
 function prefersReducedMotion(): boolean {
@@ -116,24 +121,50 @@ export function ScrambleText({
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
 
     const len = source.length;
+    const isShort = len <= SHORT_LEN_THRESHOLD;
+    const charset = isShort ? SHORT_GLYPHS : GLYPHS;
+    const totalMs = isShort ? SHORT_CHAOS_MS + SHORT_RESOLVE_MS : duration;
     const start = performance.now();
+    let lastTick = -FRAME_INTERVAL_MS;
 
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const resolved = Math.floor(t * len);
+    const buildFrame = (resolved: number): string => {
       let out = "";
       for (let i = 0; i < len; i++) {
         const ch = source[i] ?? "";
-        out += i < resolved || ch === " " ? ch : randomGlyph();
+        out += i < resolved || ch === " " ? ch : randomGlyph(charset);
       }
-      setDisplay(out);
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(step);
-      } else {
+      return out;
+    };
+
+    const step = (now: number) => {
+      const elapsed = now - start;
+
+      if (elapsed >= totalMs) {
         setDisplay(source);
         rafRef.current = null;
+        return;
       }
+
+      if (elapsed - lastTick >= FRAME_INTERVAL_MS) {
+        lastTick = elapsed;
+        let resolved = 0;
+        if (isShort) {
+          resolved =
+            elapsed < SHORT_CHAOS_MS
+              ? 0
+              : Math.floor(((elapsed - SHORT_CHAOS_MS) / SHORT_RESOLVE_MS) * len);
+        } else {
+          resolved = Math.floor((elapsed / totalMs) * len);
+        }
+        setDisplay(buildFrame(resolved));
+      }
+
+      rafRef.current = requestAnimationFrame(step);
     };
+
+    // Paint initial scrambled frame immediately on trigger
+    setDisplay(buildFrame(0));
+    lastTick = 0;
     rafRef.current = requestAnimationFrame(step);
   }, [duration, source]);
 

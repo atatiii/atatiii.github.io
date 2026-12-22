@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { SITE_CONFIG } from "../../data/site";
 import { LATIN_PIXEL_PROPS, useLanguage } from "../../i18n/LanguageContext";
@@ -85,6 +86,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
   const { language, t, toggleLanguage } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const { muted, toggleMuted } = useSfx();
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   return (
     <header className="sticky top-0 z-40 border-b-4 border-ink bg-page">
@@ -136,7 +138,13 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
               key={item.to}
               to={item.to}
               end={item.end}
-              onMouseEnter={() => playHover()}
+              onMouseEnter={() => {
+                playHover();
+                setHoveredNav(item.to);
+              }}
+              onMouseLeave={() => setHoveredNav((cur) => (cur === item.to ? null : cur))}
+              onFocus={() => setHoveredNav(item.to)}
+              onBlur={() => setHoveredNav((cur) => (cur === item.to ? null : cur))}
               onClick={() => playClick()}
               className={({ isActive }) =>
                 [
@@ -147,7 +155,11 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
             >
               {({ isActive }) => (
                 <>
-                  <ScrambleText text={t.nav[item.key]} trigger="hover" as="span" />
+                  <ScrambleText
+                    text={t.nav[item.key]}
+                    active={hoveredNav === item.to}
+                    as="span"
+                  />
                   {isActive && <MarqueeUnderline />}
                 </>
               )}

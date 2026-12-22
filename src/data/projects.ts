@@ -14,6 +14,10 @@ export interface ProjectScreenshot {
   readonly alt: LocalizedText;
   readonly width: number;
   readonly height: number;
+  /** Use a lighter hover scrim on already-dark screenshots so top/center details stay legible. */
+  readonly lightScrim?: boolean;
+  /** Trim a few pixels off the far-right edge (e.g. browser scrollbar sliver) without re-encoding. */
+  readonly trimRight?: boolean;
 }
 
 export interface PortfolioProject {
@@ -210,6 +214,17 @@ export const PROJECTS: readonly PortfolioProject[] = [
       },
     ],
     tags: ["React", "TypeScript", "Tailwind v4", "GSAP", "Web Audio"],
+    screenshot: {
+      src: "/assets/screenshots/bloodborne-showcase.jpg",
+      alt: {
+        en: "Bloodborne Archival Showcase — THE HUNT gothic-brutalist archive in INSIGHT // 99 mode",
+        fa: "نمایشگاه آرشیوی Bloodborne — صفحه اصلی THE HUNT در حالت INSIGHT // 99",
+      },
+      width: 1919,
+      height: 920,
+      lightScrim: true,
+      trimRight: true,
+    },
   },
 ];
 

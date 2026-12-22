@@ -68,6 +68,8 @@ export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { localize, t, language } = useLanguage();
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [backHovered, setBackHovered] = useState(false);
+  const [ctaHovered, setCtaHovered] = useState(false);
   const isLatin = language === "en";
 
   const projectIndex = PROJECTS.findIndex((item) => item.slug === slug);
@@ -113,14 +115,20 @@ export function ProjectDetailPage() {
         <div>
           <Link
             to="/projects"
-            onMouseEnter={() => playHover()}
+            onMouseEnter={() => {
+              playHover();
+              setBackHovered(true);
+            }}
+            onMouseLeave={() => setBackHovered(false)}
+            onFocus={() => setBackHovered(true)}
+            onBlur={() => setBackHovered(false)}
             onClick={() => playClick()}
-            className="inline-flex items-center gap-2 text-ink transition-colors hover:text-[var(--vibe-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            className="inline-flex items-center gap-2 py-1 text-ink transition-colors hover:text-[var(--vibe-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
             {isLatin ? (
               <ScrambleText
                 text="< BACK"
-                trigger="hover"
+                active={backHovered}
                 as="span"
                 className="pixel-label overflow-visible text-[12px] leading-[1.45]"
               />
@@ -131,7 +139,7 @@ export function ProjectDetailPage() {
                 </span>
                 <ScrambleText
                   text={t.projectDetail.backToProjects}
-                  trigger="hover"
+                  active={backHovered}
                   as="span"
                   className="text-sm font-bold"
                 />
@@ -217,6 +225,9 @@ export function ProjectDetailPage() {
                     setLightboxOpen(true);
                   }}
                   aria-label={`${t.projectDetail.screenshotHint}: ${project.title}`}
+                  style={{
+                    aspectRatio: `${project.screenshot.width} / ${project.screenshot.height}`,
+                  }}
                   className="group block w-full cursor-zoom-in overflow-hidden border border-ink-20 bg-transparent transition-colors hover:border-[var(--vibe-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
                 >
                   <PixelRevealImage
@@ -225,8 +236,10 @@ export function ProjectDetailPage() {
                     mode="scroll"
                     width={project.screenshot.width}
                     height={project.screenshot.height}
-                    className="aspect-[16/10] w-full transition-transform duration-300 group-hover:scale-[1.015]"
+                    className="h-full w-full transition-transform duration-300 group-hover:scale-[1.015]"
                     objectFit="cover"
+                    objectPosition={project.screenshot.trimRight ? "left" : "center"}
+                    trimRight={project.screenshot.trimRight}
                   />
                 </button>
 
@@ -355,13 +368,19 @@ export function ProjectDetailPage() {
                   href={primaryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onMouseEnter={() => playHover()}
+                  onMouseEnter={() => {
+                    playHover();
+                    setCtaHovered(true);
+                  }}
+                  onMouseLeave={() => setCtaHovered(false)}
+                  onFocus={() => setCtaHovered(true)}
+                  onBlur={() => setCtaHovered(false)}
                   onClick={() => playClick()}
                   className="inline-flex min-h-11 items-center justify-center gap-2 bg-[var(--vibe-accent)] px-5 py-3 text-center text-xs font-extrabold uppercase tracking-wider text-on-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--vibe-accent)]"
                 >
                   <ScrambleText
                     text={primaryLabel}
-                    trigger="hover"
+                    active={ctaHovered}
                     as="span"
                     className={
                       isLatin ? "pixel-label overflow-visible text-[10px] leading-[1.45]" : ""

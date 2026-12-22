@@ -9,12 +9,15 @@
      Any pixel label resolving to Persian switches to Vazirmatn. */
   .pixel-label {
     font-family: var(--font-stack-pixel);
-    font-size: var(--text-pixel, 0.625rem);
+    font-size: var(--text-pixel, 0.75rem);
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.45;
     letter-spacing: 0;
     text-transform: uppercase;
+    overflow: visible;
     font-synthesis: none;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .pixel-label:lang(fa) {
@@ -23,6 +26,7 @@
     font-weight: 700;
     line-height: 1.6;
     text-transform: none;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* ---------- Crisp pixel rendering ---------- */
@@ -144,6 +148,20 @@
     animation: vibeMarqueeSlide 14s linear infinite;
     will-change: transform;
   }
+
+  /* ---------- Stepped pixel-glitch for Persian / RTL kinetic hover ----------
+     5-frame stepped sequence (~300ms): ±2px horizontal shift, --vibe-accent / #00e5ff
+     chromatic text-shadow split, and a 1-frame opacity/invert flicker.
+     Preserves Arabic/Persian cursive ligatures and Vazirmatn font untouched. */
+  .pixel-glitch-rtl {
+    display: inline-block;
+    animation: pixelGlitchRtl var(--glitch-duration, 300ms) steps(1, end) 1 both;
+    will-change: transform, opacity, filter;
+  }
+
+  .pixel-glitch-rtl--alt {
+    animation-name: pixelGlitchRtlAlt;
+  }
 }
 
 /* Pixel utilities must never render Persian in Press Start 2P */
@@ -215,6 +233,100 @@
   100% { transform: translateX(50%); }
 }
 
+@keyframes pixelGlitchRtl {
+  0% {
+    transform: translateX(0);
+    text-shadow: none;
+    opacity: 1;
+    filter: none;
+  }
+  18% {
+    transform: translateX(-2px);
+    text-shadow:
+      2px 0 0 var(--vibe-accent, var(--accent-text)),
+      -2px 0 0 #00e5ff;
+    opacity: 0.94;
+    filter: none;
+  }
+  38% {
+    transform: translateX(2px);
+    text-shadow:
+      -2px 0 0 var(--vibe-accent, var(--accent-text)),
+      2px 0 0 #00e5ff;
+    opacity: 0.65;
+    filter: invert(0.18);
+  }
+  60% {
+    transform: translateX(-1.5px);
+    text-shadow:
+      1.5px 0 0 #00e5ff,
+      -1.5px 0 0 var(--vibe-accent, var(--accent-text));
+    opacity: 0.96;
+    filter: none;
+  }
+  80% {
+    transform: translateX(1.5px);
+    text-shadow:
+      -1px 0 0 var(--vibe-accent, var(--accent-text)),
+      1px 0 0 #00e5ff;
+    opacity: 0.88;
+    filter: none;
+  }
+  100% {
+    transform: translateX(0);
+    text-shadow: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes pixelGlitchRtlAlt {
+  0% {
+    transform: translateX(0);
+    text-shadow: none;
+    opacity: 1;
+    filter: none;
+  }
+  18% {
+    transform: translateX(-2px);
+    text-shadow:
+      2px 0 0 var(--vibe-accent, var(--accent-text)),
+      -2px 0 0 #00e5ff;
+    opacity: 0.94;
+    filter: none;
+  }
+  38% {
+    transform: translateX(2px);
+    text-shadow:
+      -2px 0 0 var(--vibe-accent, var(--accent-text)),
+      2px 0 0 #00e5ff;
+    opacity: 0.65;
+    filter: invert(0.18);
+  }
+  60% {
+    transform: translateX(-1.5px);
+    text-shadow:
+      1.5px 0 0 #00e5ff,
+      -1.5px 0 0 var(--vibe-accent, var(--accent-text));
+    opacity: 0.96;
+    filter: none;
+  }
+  80% {
+    transform: translateX(1.5px);
+    text-shadow:
+      -1px 0 0 var(--vibe-accent, var(--accent-text)),
+      1px 0 0 #00e5ff;
+    opacity: 0.88;
+    filter: none;
+  }
+  100% {
+    transform: translateX(0);
+    text-shadow: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+
 /* ---------- CRT chromatic fringe on large display titles ----------
    Subtle RGB-split shadow, disabled under prefers-reduced-motion. */
 @layer utilities {
@@ -261,8 +373,18 @@
 
   .led--blink,
   .animate-led-blink,
-  .vibe-marquee {
+  .vibe-marquee,
+  .pixel-glitch-rtl,
+  .pixel-glitch-rtl--alt {
     animation: none;
+  }
+
+  .pixel-glitch-rtl,
+  .pixel-glitch-rtl--alt {
+    transform: none;
+    text-shadow: none;
+    filter: none;
+    opacity: 1;
   }
 
   .vibe-marquee {

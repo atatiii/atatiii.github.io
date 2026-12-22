@@ -122,14 +122,19 @@ export function ProjectDetailPage() {
                 text="< BACK"
                 trigger="hover"
                 as="span"
-                className="pixel-label text-xs"
+                className="pixel-label overflow-visible text-[12px] leading-[1.45]"
               />
             ) : (
               <>
                 <span aria-hidden="true" className="inline-block rtl:rotate-180">
                   ←
                 </span>
-                <span className="text-sm font-bold">{t.projectDetail.backToProjects}</span>
+                <ScrambleText
+                  text={t.projectDetail.backToProjects}
+                  trigger="hover"
+                  as="span"
+                  className="text-sm font-bold"
+                />
               </>
             )}
           </Link>
@@ -159,11 +164,7 @@ export function ProjectDetailPage() {
 
           <h1 className="break-words text-start text-[clamp(2.25rem,6vw,4.5rem)] font-black uppercase leading-[1.06] tracking-tight text-[var(--vibe-accent)] crt-fringe">
             <bdi dir="ltr" lang="en">
-              {isLatin ? (
-                <ScrambleText text={project.title} trigger="mount" as="span" />
-              ) : (
-                project.title
-              )}
+              <ScrambleText text={project.title} trigger="mount" as="span" />
             </bdi>
           </h1>
 
@@ -171,10 +172,10 @@ export function ProjectDetailPage() {
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="pixel-label inline-flex items-center border border-ink-20 px-2.5 py-1 text-[10px] text-ink-80"
+                className="pixel-label inline-flex items-center overflow-visible border border-ink-20 px-2.5 py-1 text-[10px] leading-[1.45] text-ink-80"
                 {...LATIN_PIXEL_PROPS}
               >
-                {isLatin ? <ScrambleText text={tag} trigger="hover" as="span" /> : tag}
+                <ScrambleText text={tag} trigger="hover" as="span" />
               </span>
             ))}
           </div>
@@ -358,11 +359,14 @@ export function ProjectDetailPage() {
                   onClick={() => playClick()}
                   className="inline-flex min-h-11 items-center justify-center gap-2 bg-[var(--vibe-accent)] px-5 py-3 text-center text-xs font-extrabold uppercase tracking-wider text-on-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--vibe-accent)]"
                 >
-                  {isLatin ? (
-                    <ScrambleText text={primaryLabel} trigger="hover" as="span" className="pixel-label text-[11px]" />
-                  ) : (
-                    <span>{primaryLabel}</span>
-                  )}
+                  <ScrambleText
+                    text={primaryLabel}
+                    trigger="hover"
+                    as="span"
+                    className={
+                      isLatin ? "pixel-label overflow-visible text-[10px] leading-[1.45]" : ""
+                    }
+                  />
                   <span aria-hidden="true">↗</span>
                 </a>
 

@@ -111,7 +111,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
               <rect x="6" y="10" width="4" height="2" />
             </svg>
           </span>
-          <span className="pixel-label shrink-0 whitespace-nowrap text-[11px] text-ink sm:text-[13px]" {...LATIN_PIXEL_PROPS}>
+          <span className="pixel-label shrink-0 overflow-visible whitespace-nowrap text-[10px] leading-[1.45] text-ink sm:text-[12px]" {...LATIN_PIXEL_PROPS}>
             {SITE_CONFIG.brand.toUpperCase()}
             <span className="text-accent">.</span>
           </span>
@@ -120,7 +120,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
             aria-hidden="true"
             className="block h-5 w-20 shrink-0 overflow-hidden border border-ink bg-ink sm:w-32 md:w-40"
           >
-            <span className="vibe-marquee pixel-label flex h-full items-center whitespace-nowrap text-[7px] text-on-ink">
+            <span className="vibe-marquee pixel-label flex h-full items-center whitespace-nowrap text-[8px] leading-[1.4] text-on-ink">
               {"PYTHON • AUTOMATION • FULL-STACK ▲● PYTHON • AUTOMATION • FULL-STACK ▲● "}
             </span>
           </span>
@@ -147,11 +147,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
             >
               {({ isActive }) => (
                 <>
-                  {language === "en" ? (
-                    <ScrambleText text={t.nav[item.key]} trigger="hover" as="span" />
-                  ) : (
-                    <span>{t.nav[item.key]}</span>
-                  )}
+                  <ScrambleText text={t.nav[item.key]} trigger="hover" as="span" />
                   {isActive && <MarqueeUnderline />}
                 </>
               )}
@@ -205,7 +201,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
                   فارسی
                 </span>
               ) : (
-                <span className="pixel-label text-[10px] leading-none" {...LATIN_PIXEL_PROPS}>
+                <span className="pixel-label overflow-visible text-[10px] leading-[1.45]" {...LATIN_PIXEL_PROPS}>
                   EN
                 </span>
               )}
@@ -225,7 +221,7 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
             className="pixel-frame pixel-lift flex h-9 shrink-0 cursor-pointer items-center justify-center bg-ink px-2 text-on-ink sm:h-10 sm:px-2.5 lg:hidden"
           >
             {language === "en" ? (
-              <span className="pixel-label text-[10px] leading-none" {...LATIN_PIXEL_PROPS}>
+              <span className="pixel-label overflow-visible text-[10px] leading-[1.45]" {...LATIN_PIXEL_PROPS}>
                 [ MENU ]
               </span>
             ) : (

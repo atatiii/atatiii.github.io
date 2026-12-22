@@ -39,13 +39,12 @@ export function ProjectCard({
   size = "medium",
   className = "",
 }: ProjectCardProps) {
-  const { localize, t, language } = useLanguage();
+  const { localize, t } = useLanguage();
   const { setHoverVibe, hoverVibe } = useVibe();
   const isDimmed = hoverVibe !== null && hoverVibe.slug !== project.slug;
   const isHovered = hoverVibe?.slug === project.slug;
   const binaryIndex = toBinaryIndex(project.index);
   const slugLabel = project.slug.replace(/-/g, "_").toUpperCase();
-  const isLatin = language === "en";
 
   return (
     <Link
@@ -132,7 +131,7 @@ export function ProjectCard({
         >
           {isHovered ? (
             <span
-              className="pixel-label inline-flex items-center gap-1.5 text-[var(--vibe-accent)]"
+              className="pixel-label inline-flex items-center gap-1.5 overflow-visible text-[12px] leading-[1.45] text-[var(--vibe-accent)]"
               {...LATIN_PIXEL_PROPS}
             >
               <span className="inline-block h-1.5 w-1.5 bg-[var(--vibe-accent)]" aria-hidden="true" />
@@ -141,14 +140,28 @@ export function ProjectCard({
               <ScrambleText text={slugLabel} active={isHovered} duration={320} as="span" />
             </span>
           ) : (
-            <span className="pixel-label text-ink" {...LATIN_PIXEL_PROPS}>
+            <span
+              className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink"
+              {...LATIN_PIXEL_PROPS}
+            >
               {binaryIndex}
             </span>
           )}
           <span aria-hidden="true">/</span>
-          <span>{localize(project.categoryLabel)}</span>
+          <ScrambleText
+            text={localize(project.categoryLabel)}
+            active={isHovered}
+            duration={300}
+            as="span"
+          />
           <span aria-hidden="true">·</span>
-          <span className={isHovered ? "pixel-label text-on-wash/80" : "pixel-label text-ink-muted"} {...LATIN_PIXEL_PROPS}>
+          <span
+            className={[
+              "pixel-label overflow-visible text-[12px] leading-[1.45]",
+              isHovered ? "text-on-wash/80" : "text-ink-muted",
+            ].join(" ")}
+            {...LATIN_PIXEL_PROPS}
+          >
             <ScrambleText text={project.year} active={isHovered} duration={320} as="span" />
           </span>
         </div>
@@ -160,19 +173,15 @@ export function ProjectCard({
             TITLE_SIZE[size],
           ].join(" ")}
         >
-          {isLatin ? (
+          <bdi dir="ltr" lang="en">
             <ScrambleText
               text={project.title}
               active={isHovered}
               duration={320}
-              className="block"
+              className="inline-block"
               as="span"
             />
-          ) : (
-            <bdi dir="ltr" lang="en">
-              {project.title}
-            </bdi>
-          )}
+          </bdi>
         </h3>
 
         <p
@@ -186,27 +195,20 @@ export function ProjectCard({
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap gap-1.5" dir="ltr" lang="en">
-            {project.tags.slice(0, 4).map((tag) =>
-              isLatin ? (
-                <ScrambleText
-                  key={tag}
-                  text={tag}
-                  active={isHovered}
-                  duration={320}
-                  as="span"
-                  className={[
-                    "pixel-label inline-flex items-center border px-2.5 py-1",
-                    isHovered
-                      ? "border-on-wash/40 bg-wash-charcoal/60 text-on-wash"
-                      : "border-ink-20 bg-soft text-ink",
-                  ].join(" ")}
-                />
-              ) : (
-                <PixelBadge key={tag} tone={isHovered ? "wash" : "soft"}>
-                  {tag}
-                </PixelBadge>
-              ),
-            )}
+            {project.tags.slice(0, 4).map((tag) => (
+              <span
+                key={tag}
+                className={[
+                  "pixel-label inline-flex items-center overflow-visible border px-2.5 py-1 text-[10px] leading-[1.45]",
+                  isHovered
+                    ? "border-on-wash/40 bg-wash-charcoal/70 text-on-wash"
+                    : "border-ink-20 bg-soft text-ink",
+                ].join(" ")}
+                {...LATIN_PIXEL_PROPS}
+              >
+                <ScrambleText text={tag} active={isHovered} duration={320} as="span" />
+              </span>
+            ))}
           </div>
 
           <span
@@ -215,7 +217,12 @@ export function ProjectCard({
               isHovered ? "text-[var(--vibe-accent)]" : "text-ink",
             ].join(" ")}
           >
-            {t.projects.viewCaseStudy}
+            <ScrambleText
+              text={t.projects.viewCaseStudy}
+              active={isHovered}
+              duration={300}
+              as="span"
+            />
           </span>
         </div>
       </div>

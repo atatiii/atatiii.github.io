@@ -31,6 +31,7 @@ const CONTACT_TILE_CTA: LocalizedText = {
 export function HomePage() {
   const { language, localize, t } = useLanguage();
   const [heroHovered, setHeroHovered] = useState(false);
+  const [hoveredTile, setHoveredTile] = useState<"about" | "stack" | "contact" | null>(null);
 
   const propertyManager = getProjectBySlug("property-manager");
   const wooforge = getProjectBySlug("wooforge");
@@ -58,7 +59,7 @@ export function HomePage() {
           <LedBadge tone="green" blink>
             {localize(SITE_CONFIG.availability.label)}
           </LedBadge>
-          <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
+          <span className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted" {...LATIN_PIXEL_PROPS}>
             <ScrambleText text="01 / PORTFOLIO" active={heroHovered} duration={300} as="span" />
           </span>
         </div>
@@ -71,22 +72,16 @@ export function HomePage() {
                 : "break-words text-[clamp(34px,5.5vw,76px)] font-black leading-[1.35] text-ink"
             }
           >
-            {t.home.titleLines.map((line) =>
-              language === "en" ? (
-                <ScrambleText
-                  key={line}
-                  text={line}
-                  active={heroHovered}
-                  duration={320}
-                  as="span"
-                  className="block"
-                />
-              ) : (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ),
-            )}
+            {t.home.titleLines.map((line) => (
+              <ScrambleText
+                key={line}
+                text={line}
+                active={heroHovered}
+                duration={320}
+                as="span"
+                className="block"
+              />
+            ))}
           </h1>
 
           <p className="max-w-3xl text-base text-ink-muted sm:text-lg">
@@ -147,24 +142,36 @@ export function HomePage() {
       {/* Row 4: 3 compact utility tiles (col-span-2 x 3) */}
       <Link
         to="/about"
-        onMouseEnter={() => playHover()}
+        onMouseEnter={() => {
+          playHover();
+          setHoveredTile("about");
+        }}
+        onMouseLeave={() => setHoveredTile(null)}
+        onFocus={() => setHoveredTile("about")}
+        onBlur={() => setHoveredTile(null)}
         onClick={() => playClick()}
         className="group flex min-h-[240px] flex-col justify-between gap-5 border-4 border-ink bg-soft p-[var(--card-padding)] text-ink transition-colors duration-200 hover:bg-ink-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink min-[1025px]:col-span-2"
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
-            05
+          <span
+            className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
+            {...LATIN_PIXEL_PROPS}
+          >
+            <ScrambleText text="05" active={hoveredTile === "about"} duration={280} as="span" />
           </span>
           <PixelBadge tone="default" pixel>
-            ABOUT
+            <ScrambleText text="ABOUT" active={hoveredTile === "about"} duration={280} as="span" />
           </PixelBadge>
         </div>
 
         <div className="space-y-2">
           <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
-            {t.about.title}
-            {language === "fa" ? " و " : " & "}
-            {t.about.approachTitle}
+            <ScrambleText
+              text={`${t.about.title}${language === "fa" ? " و " : " & "}${t.about.approachTitle}`}
+              active={hoveredTile === "about"}
+              duration={300}
+              as="span"
+            />
           </h2>
           {t.about.approach[0] && (
             <p className="text-sm leading-relaxed text-ink-muted">{t.about.approach[0]}</p>
@@ -172,7 +179,12 @@ export function HomePage() {
         </div>
 
         <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ink underline-offset-4 group-hover:underline">
-          <span>{localize(ABOUT_TILE_CTA)}</span>
+          <ScrambleText
+            text={localize(ABOUT_TILE_CTA)}
+            active={hoveredTile === "about"}
+            duration={300}
+            as="span"
+          />
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             →
           </span>
@@ -181,21 +193,42 @@ export function HomePage() {
 
       <Link
         to="/about#stack"
-        onMouseEnter={() => playHover()}
+        onMouseEnter={() => {
+          playHover();
+          setHoveredTile("stack");
+        }}
+        onMouseLeave={() => setHoveredTile(null)}
+        onFocus={() => setHoveredTile("stack")}
+        onBlur={() => setHoveredTile(null)}
         onClick={() => playClick()}
         className="group flex min-h-[240px] flex-col justify-between gap-5 border-4 border-ink bg-soft p-[var(--card-padding)] text-ink transition-colors duration-200 hover:bg-ink-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink min-[1025px]:col-span-2"
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="pixel-label text-lg text-ink" {...LATIN_PIXEL_PROPS}>
-            {stackCount}
+          <span
+            className="pixel-label overflow-visible text-[16px] leading-[1.45] text-ink"
+            {...LATIN_PIXEL_PROPS}
+          >
+            <ScrambleText
+              text={stackCount}
+              active={hoveredTile === "stack"}
+              duration={280}
+              as="span"
+            />
           </span>
           <PixelBadge tone="solid" pixel>
-            STACK
+            <ScrambleText text="STACK" active={hoveredTile === "stack"} duration={280} as="span" />
           </PixelBadge>
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{t.about.stackTitle}</h2>
+          <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
+            <ScrambleText
+              text={t.about.stackTitle}
+              active={hoveredTile === "stack"}
+              duration={300}
+              as="span"
+            />
+          </h2>
           <div className="flex flex-wrap gap-1.5">
             {keyStack.map((item) => (
               <PixelBadge key={item.name} tone={item.featured ? "solid" : "default"}>
@@ -208,7 +241,12 @@ export function HomePage() {
         </div>
 
         <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ink underline-offset-4 group-hover:underline">
-          <span>{localize(STACK_TILE_CTA)}</span>
+          <ScrambleText
+            text={localize(STACK_TILE_CTA)}
+            active={hoveredTile === "stack"}
+            duration={300}
+            as="span"
+          />
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             →
           </span>
@@ -217,13 +255,22 @@ export function HomePage() {
 
       <Link
         to="/contact"
-        onMouseEnter={() => playHover()}
+        onMouseEnter={() => {
+          playHover();
+          setHoveredTile("contact");
+        }}
+        onMouseLeave={() => setHoveredTile(null)}
+        onFocus={() => setHoveredTile("contact")}
+        onBlur={() => setHoveredTile(null)}
         onClick={() => playClick()}
         className="group flex min-h-[240px] flex-col justify-between gap-5 border-4 border-ink bg-soft p-[var(--card-padding)] text-ink transition-colors duration-200 hover:bg-ink-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink min-[1025px]:col-span-2"
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
-            07
+          <span
+            className="pixel-label overflow-visible text-[12px] leading-[1.45] text-ink-muted"
+            {...LATIN_PIXEL_PROPS}
+          >
+            <ScrambleText text="07" active={hoveredTile === "contact"} duration={280} as="span" />
           </span>
           <LedBadge tone="green" blink pixel={language === "en"}>
             {t.common.statusOnline}
@@ -232,7 +279,12 @@ export function HomePage() {
 
         <div className="space-y-2">
           <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
-            {localize(CONTACT_COPY.heading)}
+            <ScrambleText
+              text={localize(CONTACT_COPY.heading)}
+              active={hoveredTile === "contact"}
+              duration={300}
+              as="span"
+            />
           </h2>
           <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">
             {localize(CONTACT_COPY.description)}
@@ -240,7 +292,12 @@ export function HomePage() {
         </div>
 
         <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ink underline-offset-4 group-hover:underline">
-          <span>{localize(CONTACT_TILE_CTA)}</span>
+          <ScrambleText
+            text={localize(CONTACT_TILE_CTA)}
+            active={hoveredTile === "contact"}
+            duration={300}
+            as="span"
+          />
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             →
           </span>

@@ -83,7 +83,7 @@ export function Footer() {
             </div>
           )}
           <p className="text-xs text-ink-muted">
-            <span className="pixel-label text-[10px]" {...LATIN_PIXEL_PROPS}>
+            <span className="pixel-label overflow-visible text-[12px] leading-[1.45]" {...LATIN_PIXEL_PROPS}>
               © {year}
             </span>{" "}
             <span>{t.common.copyright}</span>

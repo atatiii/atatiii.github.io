@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Latin/numeric cipher-scramble text.
+ * Kinetic text effect for both Latin/numeric and Persian/Arabic strings:
  *
- * - Never scrambles Persian/Arabic Unicode (`/[\u0600-\u06FF]/`) so RTL
- *   ligatures and ZWNJ compounds stay intact — the component renders
- *   the source string untouched in that case.
- * - `trigger="hover"` scrambles on mouseenter and resolves on mouseleave.
- * - `trigger="mount"` scrambles once when the component mounts.
- * - `trigger="change"` scrambles whenever `text` changes.
- * - Duration defaults to ~280ms with stepped character reveal.
+ * - Latin / numeric strings: stepped ASCII cipher scramble (~280ms).
+ * - Persian / Arabic strings (`/[\u0600-\u06FF]/`): stepped CSS pixel-glitch
+ *   (`pixel-glitch-rtl`, 5 frames via `steps(1, end)`) that shifts ±2px with a
+ *   chromatic split and brief flicker without ever breaking cursive ligatures,
+ *   ZWNJ compounds, or switching fonts.
+ * - `trigger="hover"` animates on mouseenter and resolves on mouseleave.
+ * - `trigger="mount"` animates once on mount; `trigger="change"` on text change.
+ * - `active?: boolean` provides controlled triggering (e.g. parent card hover)
+ *   and re-triggers cleanly on every false -> true transition.
+ * - Fully disabled under `prefers-reduced-motion: reduce`.
  */
 
 export type ScrambleTrigger = "hover" | "mount" | "change";
@@ -17,7 +20,7 @@ export type ScrambleTrigger = "hover" | "mount" | "change";
 export interface ScrambleTextProps {
   readonly text: string;
   readonly trigger?: ScrambleTrigger;
-  /** Controlled trigger: when provided, scrambles whenever `active` flips true
+  /** Controlled trigger: when provided, animates whenever `active` flips true
    *  and resolves cleanly when `active` flips false (e.g. parent card hover). */
   readonly active?: boolean;
   readonly duration?: number;
@@ -30,8 +33,10 @@ const GLYPHS = "!<>-_\\/[]{}—=+*^?#$%&@0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function hasPersianOrArabic(text: string): boolean {
   // Arabic block + Supplement + Extended-A/B + Presentation Forms-A/B
-  // + Arabic Mathematical Alphabetic Symbols.
-  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u1EE00-\u1EEFF]/.test(text);
+  // + Arabic Mathematical Alphabetic Symbols (must use \u{...} with /u flag).
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u{1EE00}-\u{1EEFF}]/u.test(
+    text,
+  );
 }
 
 function randomGlyph(): string {
@@ -49,26 +54,62 @@ export function ScrambleText({
   text,
   trigger = "hover",
   active,
-  duration = 280,
+  duration = 300,
   className = "",
   as = "span",
 }: ScrambleTextProps) {
-  const [display, setDisplay] = useState(text);
+  const isPersian = hasPersianOrArabic(text);
+  const source = isPersian ? text : text.toUpperCase();
+
+  const [display, setDisplay] = useState(source);
+  // 0 = idle, 1 = glitch track A, 2 = glitch track B (alternating restarts CSS keyframes cleanly without remounting)
+  const [glitchSlot, setGlitchSlot] = useState<0 | 1 | 2>(0);
   const rafRef = useRef<number | null>(null);
+  const glitchTimerRef = useRef<number | null>(null);
+  const lastGlitchSlotRef = useRef<1 | 2>(2);
 
-  const bypass = hasPersianOrArabic(text);
-  const source = bypass ? text : text.toUpperCase();
+  // Keep displayed string synced when `text` prop changes (e.g. language toggle)
+  useEffect(() => {
+    setDisplay(source);
+  }, [source]);
 
-  const stop = () => {
+  const stopAscii = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
     setDisplay(source);
-  };
+  }, [source]);
 
-  const run = () => {
-    if (bypass || prefersReducedMotion()) {
+  const stopGlitch = useCallback(() => {
+    if (glitchTimerRef.current !== null) {
+      window.clearTimeout(glitchTimerRef.current);
+      glitchTimerRef.current = null;
+    }
+    setGlitchSlot(0);
+  }, []);
+
+  const runGlitch = useCallback(() => {
+    if (prefersReducedMotion()) {
+      setGlitchSlot(0);
+      return;
+    }
+    if (glitchTimerRef.current !== null) {
+      window.clearTimeout(glitchTimerRef.current);
+      glitchTimerRef.current = null;
+    }
+    const nextSlot: 1 | 2 = lastGlitchSlotRef.current === 1 ? 2 : 1;
+    lastGlitchSlotRef.current = nextSlot;
+    setGlitchSlot(nextSlot);
+
+    glitchTimerRef.current = window.setTimeout(() => {
+      setGlitchSlot(0);
+      glitchTimerRef.current = null;
+    }, duration + 40);
+  }, [duration]);
+
+  const runAscii = useCallback(() => {
+    if (prefersReducedMotion()) {
       setDisplay(source);
       return;
     }
@@ -94,7 +135,23 @@ export function ScrambleText({
       }
     };
     rafRef.current = requestAnimationFrame(step);
-  };
+  }, [duration, source]);
+
+  const run = useCallback(() => {
+    if (isPersian) {
+      runGlitch();
+    } else {
+      runAscii();
+    }
+  }, [isPersian, runAscii, runGlitch]);
+
+  const stop = useCallback(() => {
+    if (isPersian) {
+      stopGlitch();
+    } else {
+      stopAscii();
+    }
+  }, [isPersian, stopAscii, stopGlitch]);
 
   useEffect(() => {
     if (active !== undefined) return;
@@ -102,11 +159,16 @@ export function ScrambleText({
       run();
     }
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (glitchTimerRef.current !== null) {
+        window.clearTimeout(glitchTimerRef.current);
+        glitchTimerRef.current = null;
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, trigger, active]);
+  }, [text, trigger, active, run]);
 
   useEffect(() => {
     if (active === undefined) return;
@@ -116,25 +178,55 @@ export function ScrambleText({
       stop();
     }
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (glitchTimerRef.current !== null) {
+        window.clearTimeout(glitchTimerRef.current);
+        glitchTimerRef.current = null;
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, text]);
+  }, [active, text, run, stop]);
 
   const Tag = as;
 
-  if (bypass) {
-    return <Tag className={className}>{text}</Tag>;
-  }
+  const glitchClass =
+    isPersian && glitchSlot === 1
+      ? "pixel-glitch-rtl"
+      : isPersian && glitchSlot === 2
+        ? "pixel-glitch-rtl pixel-glitch-rtl--alt"
+        : "";
+
+  const composedClass = [className, glitchClass].filter(Boolean).join(" ");
+  const glitchStyle =
+    isPersian && glitchSlot > 0
+      ? ({ "--glitch-duration": `${duration}ms` } as React.CSSProperties)
+      : undefined;
 
   if (active === undefined && trigger === "hover") {
     return (
-      <Tag className={className} onMouseEnter={run} onMouseLeave={stop}>
-        {display}
+      <Tag
+        className={composedClass}
+        style={glitchStyle}
+        data-glitch={glitchSlot > 0 ? "active" : undefined}
+        onMouseEnter={run}
+        onMouseLeave={stop}
+        onAnimationEnd={isPersian ? stopGlitch : undefined}
+      >
+        {isPersian ? text : display}
       </Tag>
     );
   }
 
-  return <Tag className={className}>{display}</Tag>;
+  return (
+    <Tag
+      className={composedClass}
+      style={glitchStyle}
+      data-glitch={glitchSlot > 0 ? "active" : undefined}
+      onAnimationEnd={isPersian ? stopGlitch : undefined}
+    >
+      {isPersian ? text : display}
+    </Tag>
+  );
 }

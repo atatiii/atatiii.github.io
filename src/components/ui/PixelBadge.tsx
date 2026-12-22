@@ -28,8 +28,8 @@ export function PixelBadge({
     <span
       {...(pixel ? LATIN_PIXEL_PROPS : {})}
       className={[
-        "inline-flex items-center gap-1.5 px-2.5 py-1 leading-none",
-        pixel ? "pixel-label" : "text-xs font-bold",
+        "inline-flex items-center gap-1.5 overflow-visible px-2.5 py-1",
+        pixel ? "pixel-label text-[10px] leading-[1.45]" : "text-xs font-bold leading-normal",
         TONE_CLASSES[tone],
         className,
       ]

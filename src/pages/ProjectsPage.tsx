@@ -10,7 +10,7 @@ type FilterValue = "all" | ProjectCategoryKey;
 const FILTER_OPTIONS: readonly FilterValue[] = ["all", "fullstack", "automation", "creative"];
 
 export function ProjectsPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
 
   const filteredProjects =
@@ -36,48 +36,49 @@ export function ProjectsPage() {
         <p className="max-w-2xl text-base text-ink-muted sm:text-lg">{t.projects.description}</p>
       </header>
 
-      {/* 0px-radius category filter bar */}
+      {/* Flat inline bracketed category filter bar (4px borders reserved strictly for cards) */}
       <div
         role="group"
         aria-label={t.projects.filtersLabel}
-        className="flex flex-wrap gap-3"
+        className="flex flex-wrap items-center gap-y-2 border-b border-ink-20 pb-3"
       >
-        {FILTER_OPTIONS.map((filter) => {
+        {FILTER_OPTIONS.map((filter, index) => {
           const isActive = activeFilter === filter;
-          const count =
-            filter === "all"
-              ? PROJECTS.length
-              : PROJECTS.filter((p) => p.categoryKey === filter).length;
+          const label = t.projects.filters[filter];
 
           return (
-            <button
-              key={filter}
-              type="button"
-              aria-pressed={isActive}
-              onMouseEnter={() => playHover()}
-              onClick={() => {
-                playClick();
-                setActiveFilter(filter);
-              }}
-              className={[
-                "inline-flex min-h-11 cursor-pointer items-center gap-2.5 border-4 border-ink px-5 py-2 text-sm font-extrabold uppercase transition-colors duration-200",
-                "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-                isActive
-                  ? "bg-ink text-on-ink"
-                  : "bg-page text-ink hover:bg-ink-10",
-              ].join(" ")}
-            >
-              <span>{t.projects.filters[filter]}</span>
-              <span
+            <span key={filter} className="inline-flex items-center">
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="mx-2.5 select-none text-ink-40"
+                >
+                  |
+                </span>
+              )}
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onMouseEnter={() => playHover()}
+                onClick={() => {
+                  playClick();
+                  setActiveFilter(filter);
+                }}
                 className={[
-                  "pixel-label text-[10px]",
-                  isActive ? "text-on-ink/80" : "text-ink-muted",
+                  "cursor-pointer px-1 py-1 transition-colors duration-200",
+                  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+                  language === "en"
+                    ? "pixel-label text-[11px] leading-none"
+                    : "text-sm font-bold leading-none",
+                  isActive
+                    ? "text-ink"
+                    : "text-ink-muted hover:text-ink",
                 ].join(" ")}
-                {...LATIN_PIXEL_PROPS}
+                {...(language === "en" ? LATIN_PIXEL_PROPS : {})}
               >
-                {String(count).padStart(2, "0")}
-              </span>
-            </button>
+                {isActive ? `[${label}]` : label}
+              </button>
+            </span>
           );
         })}
       </div>

@@ -145,6 +145,33 @@ html[data-theme="dark"] {
   --accent-text: #5dadc0;
 }
 
+/* ---------- Full-strength global vibe hijack (UNLAYERED so it overrides :root
+   and html[data-theme="dark"] in both Light and Dark modes) ---------- */
+html[data-vibe],
+html:not([data-theme="dark"])[data-vibe],
+html[data-theme="dark"][data-vibe] {
+  color-scheme: dark;
+  --surface-page: var(--vibe-bg);
+  --surface-soft: color-mix(in srgb, var(--vibe-bg) 82%, #ffffff);
+  --ink: #ffffff;
+  --ink-pure: #ffffff;
+  --ink-muted: #d0d5dd;
+  --on-ink: #111111;
+  --ink-80: rgb(255 255 255 / 0.8);
+  --ink-60: rgb(255 255 255 / 0.6);
+  --ink-40: rgb(255 255 255 / 0.4);
+  --ink-20: rgb(255 255 255 / 0.2);
+  --ink-10: rgb(255 255 255 / 0.1);
+  --ink-5: rgb(255 255 255 / 0.05);
+  --paper-80: rgb(17 17 17 / 0.8);
+  --paper-60: rgb(17 17 17 / 0.6);
+  --paper-40: rgb(17 17 17 / 0.4);
+  --paper-20: rgb(17 17 17 / 0.2);
+  --paper-10: rgb(17 17 17 / 0.1);
+  --paper-5: rgb(17 17 17 / 0.05);
+  --accent-text: var(--vibe-accent);
+}
+
 /* ---------- Persian typography ---------- */
 html[lang="fa"] {
   --font-body: var(--font-stack-fa);
@@ -219,6 +246,83 @@ html[lang="fa"] {
   --ease-spring: var(--ease-spring);
   --animate-led-blink: ledBlink 1s steps(1, end) infinite;
   --animate-pixel-reveal: modalPixelReveal var(--duration-reveal) steps(1, end) both;
+
+  /* Reactive project vibe — defaults to monochrome; overridden by VibeContext */
+  --vibe-bg: var(--surface-page);
+  --vibe-accent: var(--accent-text);
+  --vibe-active: 0;
+}
+
+/* ---------- Reactive vibe takeover ----------
+   When a project vibe is active (VibeContext sets --vibe-active: 1 on <html>),
+   surfaces smoothly interpolate to the project palette over 350ms. The
+   --vibe-bg token is consumed via color-mix() so it works in both themes
+   without hard-coding a second set of values. */
+@layer base {
+  html {
+    /* Smooth 350ms morph on vibe takeover / decay */
+    transition:
+      background-color 350ms var(--ease-pixel),
+      color 350ms var(--ease-pixel);
+  }
+
+  body {
+    background-color: color-mix(in srgb, var(--vibe-bg) calc(var(--vibe-active) * 100%), var(--surface-page));
+  }
+
+  /* Header picks up vibe tint */
+  header.sticky {
+    background-color: color-mix(in srgb, var(--vibe-bg) calc(var(--vibe-active) * 100%), var(--surface-page));
+  }
+
+  /* Accent-colored elements (links, LEDs, marquee) follow vibe accent */
+  .text-accent {
+    color: color-mix(in srgb, var(--vibe-accent) calc(var(--vibe-active) * 100%), var(--accent-text));
+  }
+
+  .led,
+  .led--green { --led-color: color-mix(in srgb, var(--vibe-accent) calc(var(--vibe-active) * 100%), var(--led-green)); }
+  .led--red   { --led-color: color-mix(in srgb, var(--vibe-accent) calc(var(--vibe-active) * 100%), var(--led-red)); }
+  .led--amber { --led-color: color-mix(in srgb, var(--vibe-accent) calc(var(--vibe-active) * 100%), var(--led-amber)); }
+
+  /* Sibling-card dim helper — set by ProjectCard while any card is hovered */
+  [data-vibe-dim="true"] {
+    opacity: 0.25;
+    transition: opacity var(--duration-md) var(--ease-pixel);
+  }
+
+  /* Full-strength solid background/border/marquee transition during vibe hijack */
+  html[data-vibe] body,
+  html[data-vibe] header.sticky,
+  html[data-vibe] footer {
+    background-color: var(--vibe-bg);
+    color: var(--ink);
+    transition:
+      background-color 350ms var(--ease-pixel),
+      color 350ms var(--ease-pixel),
+      border-color 350ms var(--ease-pixel);
+  }
+
+  html[data-vibe] header.sticky {
+    border-color: var(--vibe-accent);
+  }
+
+  html[data-vibe] .pixel-frame {
+    border-color: var(--vibe-accent);
+  }
+
+  html[data-vibe] .pixel-marquee {
+    color: var(--vibe-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html,
+    html[data-vibe] body,
+    html[data-vibe] header.sticky,
+    html[data-vibe] footer {
+      transition: none;
+    }
+  }
 }
 
 /* ---------- Base ---------- */

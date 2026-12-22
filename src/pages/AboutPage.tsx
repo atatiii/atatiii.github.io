@@ -46,6 +46,21 @@ function getItemsForCategory(category: StackCategory): readonly TechStackItem[] 
   return TECH_STACK.filter((item) => category.names.includes(item.name));
 }
 
+const MANIFESTO = {
+  lead: {
+    en: "Software should remove friction, not add ceremony.",
+    fa: "نرم\u200cافزار باید کار را ساده\u200cتر کند، نه پیچیده\u200cتر.",
+  },
+  middle: {
+    en: "No bloated frameworks, no brittle glue scripts, no manual copy-paste loops.",
+    fa: "بدون ابزارهای سنگین و اضافه، بدون اسکریپت\u200cهای شکننده و بدون تکرارهای دستی خسته\u200cکننده.",
+  },
+  punchline: {
+    en: "Just lean, local-first systems built for real daily workflows.",
+    fa: "فقط سیستم\u200cهای سبک و کاربردی که برای کارهای روزمره واقعی ساخته شده\u200cاند.",
+  },
+} as const;
+
 export function AboutPage() {
   const { localize, t } = useLanguage();
   const { hash } = useLocation();
@@ -98,6 +113,38 @@ export function AboutPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Centered 3-tone manifesto intro with sparse ambient pixel squares */}
+      <section className="relative overflow-hidden py-8 text-center sm:py-12">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute start-6 top-4 h-1.5 w-1.5 bg-ink-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute end-10 top-6 h-1.5 w-1.5 bg-accent/60"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-5 start-14 h-1 w-1 bg-ink-40"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-6 end-8 h-1.5 w-1.5 bg-ink-20"
+        />
+
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4">
+          <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
+            {localize(MANIFESTO.lead)}
+          </p>
+          <p className="max-w-2xl text-base font-medium leading-relaxed text-ink-muted sm:text-xl">
+            {localize(MANIFESTO.middle)}
+          </p>
+          <p className="text-xl font-extrabold leading-[var(--lh-heading)] text-ink sm:text-3xl">
+            {localize(MANIFESTO.punchline)}
+          </p>
         </div>
       </section>
 

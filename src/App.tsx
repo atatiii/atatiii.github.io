@@ -1,6 +1,11 @@
-import { Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Route, Routes, useParams } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { PixelButton } from "./components/ui/PixelButton";
+import { BootLoader } from "./components/fx/BootLoader";
+import { PixelClickBurst } from "./components/fx/PixelClickBurst";
+import { RouteTransition } from "./components/fx/RouteTransition";
+import { VibeProvider, useVibe } from "./context/VibeContext";
 import { LATIN_PIXEL_PROPS, useLanguage } from "./i18n/LanguageContext";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
@@ -32,17 +37,42 @@ function NotFoundPage() {
   );
 }
 
+/** Locks the page vibe to the current `/projects/:slug` route. */
+function ProjectDetailVibeLock({ slug }: { readonly slug: string | undefined }) {
+  const { setLockedVibe } = useVibe();
+  useEffect(() => {
+    setLockedVibe(slug ?? null);
+    return () => setLockedVibe(null);
+  }, [slug, setLockedVibe]);
+  return null;
+}
+
+function ProjectDetailRoute() {
+  const { slug } = useParams<{ slug: string }>();
+  return (
+    <>
+      <ProjectDetailVibeLock slug={slug} />
+      <ProjectDetailPage />
+    </>
+  );
+}
+
 export default function App() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AppShell>
+    <VibeProvider>
+      <BootLoader />
+      <RouteTransition />
+      <PixelClickBurst />
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:slug" element={<ProjectDetailRoute />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AppShell>
+    </VibeProvider>
   );
 }

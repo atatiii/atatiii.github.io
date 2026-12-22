@@ -4,6 +4,7 @@ import { LATIN_PIXEL_PROPS, useLanguage } from "../../i18n/LanguageContext";
 import { playClick, playHover, playOpen, playToggle } from "../../lib/sfx";
 import { useSfx } from "../../lib/sfx";
 import { useTheme } from "../../lib/theme";
+import { ScrambleText } from "../fx/ScrambleText";
 
 export interface HeaderProps {
   readonly isMenuOpen: boolean;
@@ -80,16 +81,6 @@ function SoundIcon({ muted }: { readonly muted: boolean }) {
   );
 }
 
-function MenuIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="pixelated h-5 w-5" aria-hidden="true" fill="currentColor">
-      <rect x="2" y="3" width="12" height="2" />
-      <rect x="2" y="7" width="12" height="2" />
-      <rect x="2" y="11" width="12" height="2" />
-    </svg>
-  );
-}
-
 export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
   const { language, t, toggleLanguage } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
@@ -97,20 +88,20 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b-4 border-ink bg-page">
-      <div className="mx-auto flex h-[76px] w-full max-w-[var(--container-chrome)] items-center justify-between gap-4 px-[var(--gutter)]">
-        {/* Brand */}
+      <div className="mx-auto flex h-[76px] w-full max-w-[var(--container-chrome)] items-center justify-between gap-2 px-[var(--gutter)] sm:gap-4">
+        {/* Brand — ATATIII + inline inverted marquee on one single row */}
         <Link
           to="/"
           aria-label={t.common.brandLabel}
           onMouseEnter={() => playHover()}
           onClick={() => playClick()}
-          className="group inline-flex shrink-0 items-center gap-3 text-ink"
+          className="group flex min-w-0 shrink-0 flex-nowrap items-center gap-2 text-ink sm:gap-3"
         >
           <span
             aria-hidden="true"
-            className="pixel-frame pixel-lift flex h-10 w-10 items-center justify-center bg-ink text-on-ink"
+            className="pixel-frame pixel-lift flex h-9 w-9 shrink-0 items-center justify-center bg-ink text-on-ink sm:h-10 sm:w-10"
           >
-            <svg viewBox="0 0 16 16" className="pixelated h-5 w-5" fill="currentColor">
+            <svg viewBox="0 0 16 16" className="pixelated h-4 w-4 sm:h-5 sm:w-5" fill="currentColor">
               <rect x="4" y="3" width="2" height="2" />
               <rect x="2" y="5" width="2" height="2" />
               <rect x="4" y="7" width="2" height="2" />
@@ -120,9 +111,18 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
               <rect x="6" y="10" width="4" height="2" />
             </svg>
           </span>
-          <span className="pixel-label text-xs text-ink sm:text-[13px]" {...LATIN_PIXEL_PROPS}>
-            {SITE_CONFIG.brand}
+          <span className="pixel-label shrink-0 whitespace-nowrap text-[11px] text-ink sm:text-[13px]" {...LATIN_PIXEL_PROPS}>
+            {SITE_CONFIG.brand.toUpperCase()}
             <span className="text-accent">.</span>
+          </span>
+          {/* Inline inverted pixel marquee strip — stays on the same single row */}
+          <span
+            aria-hidden="true"
+            className="block h-5 w-20 shrink-0 overflow-hidden border border-ink bg-ink sm:w-32 md:w-40"
+          >
+            <span className="vibe-marquee pixel-label flex h-full items-center whitespace-nowrap text-[7px] text-on-ink">
+              {"PYTHON • AUTOMATION • FULL-STACK ▲● PYTHON • AUTOMATION • FULL-STACK ▲● "}
+            </span>
           </span>
         </Link>
 
@@ -140,14 +140,18 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
               onClick={() => playClick()}
               className={({ isActive }) =>
                 [
-                  "relative py-2 text-sm font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors duration-200",
+                  "relative whitespace-nowrap pb-2.5 pt-2 text-sm font-extrabold uppercase tracking-wide transition-colors duration-200",
                   isActive ? "text-ink" : "text-ink-muted hover:text-ink",
                 ].join(" ")
               }
             >
               {({ isActive }) => (
                 <>
-                  <span>{t.nav[item.key]}</span>
+                  {language === "en" ? (
+                    <ScrambleText text={t.nav[item.key]} trigger="hover" as="span" />
+                  ) : (
+                    <span>{t.nav[item.key]}</span>
+                  )}
                   {isActive && <MarqueeUnderline />}
                 </>
               )}
@@ -155,56 +159,58 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
           ))}
         </nav>
 
-        {/* Square 4px-bordered pixel controls */}
+        {/* Square 4px-bordered pixel controls (toggles hidden on <sm; live in MobileMenu top bar) */}
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              toggleTheme();
-              playToggle(!isDark);
-            }}
-            onMouseEnter={() => playHover()}
-            aria-label={isDark ? t.toggles.theme.switchToLight : t.toggles.theme.switchToDark}
-            aria-pressed={isDark}
-            title={isDark ? t.toggles.theme.light : t.toggles.theme.dark}
-            className="pixel-frame pixel-lift flex h-10 w-10 cursor-pointer items-center justify-center bg-page text-ink hover:bg-ink hover:text-on-ink"
-          >
-            <ThemeIcon isDark={isDark} />
-          </button>
+          <div className="hidden items-center gap-2 sm:flex">
+            <button
+              type="button"
+              onClick={() => {
+                toggleTheme();
+                playToggle(!isDark);
+              }}
+              onMouseEnter={() => playHover()}
+              aria-label={isDark ? t.toggles.theme.switchToLight : t.toggles.theme.switchToDark}
+              aria-pressed={isDark}
+              title={isDark ? t.toggles.theme.light : t.toggles.theme.dark}
+              className="pixel-frame pixel-lift flex h-10 w-10 cursor-pointer items-center justify-center bg-page text-ink hover:bg-ink hover:text-on-ink"
+            >
+              <ThemeIcon isDark={isDark} />
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleMuted}
-            onMouseEnter={() => playHover()}
-            aria-label={muted ? t.toggles.sound.enable : t.toggles.sound.disable}
-            aria-pressed={!muted}
-            title={muted ? t.toggles.sound.off : t.toggles.sound.on}
-            className="pixel-frame pixel-lift flex h-10 w-10 cursor-pointer items-center justify-center bg-page text-ink hover:bg-ink hover:text-on-ink"
-          >
-            <SoundIcon muted={muted} />
-          </button>
+            <button
+              type="button"
+              onClick={toggleMuted}
+              onMouseEnter={() => playHover()}
+              aria-label={muted ? t.toggles.sound.enable : t.toggles.sound.disable}
+              aria-pressed={!muted}
+              title={muted ? t.toggles.sound.off : t.toggles.sound.on}
+              className="pixel-frame pixel-lift flex h-10 w-10 cursor-pointer items-center justify-center bg-page text-ink hover:bg-ink hover:text-on-ink"
+            >
+              <SoundIcon muted={muted} />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              toggleLanguage();
-              playClick();
-            }}
-            onMouseEnter={() => playHover()}
-            aria-label={t.toggles.language.switchToOther}
-            title={t.toggles.language.label}
-            className="pixel-frame pixel-lift flex h-10 min-w-10 cursor-pointer items-center justify-center bg-page px-2 text-ink hover:bg-ink hover:text-on-ink"
-          >
-            {language === "en" ? (
-              <span className="text-xs font-bold leading-none" lang="fa" dir="rtl">
-                فارسی
-              </span>
-            ) : (
-              <span className="pixel-label text-[10px] leading-none" {...LATIN_PIXEL_PROPS}>
-                EN
-              </span>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                toggleLanguage();
+                playClick();
+              }}
+              onMouseEnter={() => playHover()}
+              aria-label={t.toggles.language.switchToOther}
+              title={t.toggles.language.label}
+              className="pixel-frame pixel-lift flex h-10 min-w-10 cursor-pointer items-center justify-center bg-page px-2 text-ink hover:bg-ink hover:text-on-ink"
+            >
+              {language === "en" ? (
+                <span className="text-xs font-bold leading-none" lang="fa" dir="rtl">
+                  فارسی
+                </span>
+              ) : (
+                <span className="pixel-label text-[10px] leading-none" {...LATIN_PIXEL_PROPS}>
+                  EN
+                </span>
+              )}
+            </button>
+          </div>
 
           <button
             type="button"
@@ -216,9 +222,17 @@ export function Header({ isMenuOpen, onOpenMenu }: HeaderProps) {
             aria-label={t.nav.openMenu}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
-            className="pixel-frame pixel-lift flex h-10 w-10 cursor-pointer items-center justify-center bg-ink text-on-ink lg:hidden"
+            className="pixel-frame pixel-lift flex h-9 shrink-0 cursor-pointer items-center justify-center bg-ink px-2 text-on-ink sm:h-10 sm:px-2.5 lg:hidden"
           >
-            <MenuIcon />
+            {language === "en" ? (
+              <span className="pixel-label text-[10px] leading-none" {...LATIN_PIXEL_PROPS}>
+                [ MENU ]
+              </span>
+            ) : (
+              <span className="text-xs font-extrabold leading-none">
+                [ {t.nav.menuTitle} ]
+              </span>
+            )}
           </button>
         </div>
       </div>

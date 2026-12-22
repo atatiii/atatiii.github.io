@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { FloatingDock } from "./FloatingDock";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileMenu } from "./MobileMenu";
@@ -43,6 +44,8 @@ export function AppShell({ children }: AppShellProps) {
       </main>
 
       <Footer />
+
+      <FloatingDock />
     </div>
   );
 }

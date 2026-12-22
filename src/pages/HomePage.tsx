@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ScrambleText } from "../components/fx/ScrambleText";
 import { LedBadge } from "../components/ui/LedBadge";
 import { PixelBadge } from "../components/ui/PixelBadge";
 import { PixelButton } from "../components/ui/PixelButton";
@@ -28,6 +30,7 @@ const CONTACT_TILE_CTA: LocalizedText = {
 
 export function HomePage() {
   const { language, localize, t } = useLanguage();
+  const [heroHovered, setHeroHovered] = useState(false);
 
   const propertyManager = getProjectBySlug("property-manager");
   const wooforge = getProjectBySlug("wooforge");
@@ -43,13 +46,20 @@ export function HomePage() {
   return (
     <div className="grid grid-cols-1 gap-[40px] min-[1025px]:grid-cols-6 min-[1025px]:gap-[50px]">
       {/* Row 1: Hero tile (col-span-6) */}
-      <section className="flex min-h-[380px] flex-col justify-between gap-8 border-4 border-ink bg-page p-[var(--card-padding)] min-[1025px]:col-span-6 min-[1025px]:min-h-[520px]">
+      <section
+        onMouseEnter={() => setHeroHovered(true)}
+        onMouseLeave={() => setHeroHovered(false)}
+        className={[
+          "flex min-h-[380px] flex-col justify-between gap-8 border-4 bg-page p-[var(--card-padding)] transition-colors duration-200 min-[1025px]:col-span-6 min-[1025px]:min-h-[520px]",
+          heroHovered ? "border-accent" : "border-ink",
+        ].join(" ")}
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <LedBadge tone="green" blink>
             {localize(SITE_CONFIG.availability.label)}
           </LedBadge>
           <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
-            01 / PORTFOLIO
+            <ScrambleText text="01 / PORTFOLIO" active={heroHovered} duration={300} as="span" />
           </span>
         </div>
 
@@ -61,11 +71,22 @@ export function HomePage() {
                 : "break-words text-[clamp(34px,5.5vw,76px)] font-black leading-[1.35] text-ink"
             }
           >
-            {t.home.titleLines.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
+            {t.home.titleLines.map((line) =>
+              language === "en" ? (
+                <ScrambleText
+                  key={line}
+                  text={line}
+                  active={heroHovered}
+                  duration={320}
+                  as="span"
+                  className="block"
+                />
+              ) : (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ),
+            )}
           </h1>
 
           <p className="max-w-3xl text-base text-ink-muted sm:text-lg">
@@ -201,12 +222,12 @@ export function HomePage() {
         className="group flex min-h-[240px] flex-col justify-between gap-5 border-4 border-ink bg-soft p-[var(--card-padding)] text-ink transition-colors duration-200 hover:bg-ink-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink min-[1025px]:col-span-2"
       >
         <div className="flex items-center justify-between gap-3">
-          <LedBadge tone="green" blink pixel={language === "en"}>
-            {t.common.statusOnline}
-          </LedBadge>
           <span className="pixel-label text-ink-muted" {...LATIN_PIXEL_PROPS}>
             07
           </span>
+          <LedBadge tone="green" blink pixel={language === "en"}>
+            {t.common.statusOnline}
+          </LedBadge>
         </div>
 
         <div className="space-y-2">

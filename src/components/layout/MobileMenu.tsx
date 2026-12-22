@@ -60,13 +60,55 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
       role="dialog"
       aria-modal="true"
       aria-label={t.nav.menuTitle}
-      className="pixel-reveal fixed inset-0 z-50 flex flex-col justify-between bg-ink p-[var(--gutter)] text-on-ink"
+      className="pixel-reveal fixed inset-0 z-50 flex flex-col justify-between bg-wash-charcoal p-[var(--gutter)] text-on-wash"
     >
-      {/* Top bar */}
-      <div className="flex items-center justify-between border-b-2 border-paper-20 pb-5">
-        <span className="pixel-label text-xs text-on-ink" {...LATIN_PIXEL_PROPS}>
-          {t.nav.menuTitle}
-        </span>
+      {/* Top bar: Theme, Sound, EN/FA toggles on start + Close button on end */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-on-wash/20 pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              toggleTheme();
+              playToggle(!isDark);
+            }}
+            aria-label={isDark ? t.toggles.theme.switchToLight : t.toggles.theme.switchToDark}
+            aria-pressed={isDark}
+            className="cursor-pointer border-2 border-on-wash px-3 py-2 text-xs font-extrabold uppercase text-on-wash transition-colors hover:bg-on-wash hover:text-wash-charcoal"
+          >
+            {isDark ? t.toggles.theme.light : t.toggles.theme.dark}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleMuted}
+            aria-label={muted ? t.toggles.sound.enable : t.toggles.sound.disable}
+            aria-pressed={!muted}
+            className="cursor-pointer border-2 border-on-wash px-3 py-2 text-xs font-extrabold uppercase text-on-wash transition-colors hover:bg-on-wash hover:text-wash-charcoal"
+          >
+            {muted ? t.toggles.sound.off : t.toggles.sound.on}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              toggleLanguage();
+              playClick();
+            }}
+            aria-label={t.toggles.language.switchToOther}
+            className="cursor-pointer border-2 border-on-wash px-3 py-2 text-xs font-extrabold uppercase text-on-wash transition-colors hover:bg-on-wash hover:text-wash-charcoal"
+          >
+            {language === "en" ? (
+              <span lang="fa" dir="rtl">
+                فارسی
+              </span>
+            ) : (
+              <span className="pixel-label text-[10px]" {...LATIN_PIXEL_PROPS}>
+                EN
+              </span>
+            )}
+          </button>
+        </div>
+
         <button
           ref={closeButtonRef}
           type="button"
@@ -75,13 +117,13 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             onClose();
           }}
           aria-label={t.nav.closeMenu}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center border-4 border-on-ink bg-ink text-xl font-extrabold leading-none text-on-ink hover:bg-on-ink hover:text-ink"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-4 border-on-wash bg-wash-charcoal text-xl font-extrabold leading-none text-on-wash hover:bg-on-wash hover:text-wash-charcoal"
         >
           <span aria-hidden="true">×</span>
         </button>
       </div>
 
-      {/* Large nav links */}
+      {/* Stacked nav links + marching 5-dot active indicator */}
       <nav aria-label={t.nav.label} className="flex flex-col gap-5 py-8">
         {NAV_ITEMS.map((item) => (
           <NavLink
@@ -95,71 +137,40 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             }}
             className={({ isActive }) =>
               [
-                "group relative flex items-baseline gap-4 border-b border-paper-20 pb-4 text-3xl font-extrabold uppercase tracking-tight sm:text-5xl",
-                isActive ? "text-on-ink" : "text-paper-60 hover:text-on-ink",
+                "group relative flex items-baseline gap-4 border-b border-on-wash/20 pb-4 text-3xl font-extrabold uppercase tracking-tight sm:text-5xl",
+                isActive ? "text-on-wash" : "text-on-wash/60 hover:text-on-wash",
               ].join(" ")
             }
           >
             {({ isActive }) => (
               <>
-                <span className="pixel-label text-xs text-paper-60" {...LATIN_PIXEL_PROPS}>
+                <span className="pixel-label text-xs text-on-wash/60" {...LATIN_PIXEL_PROPS}>
                   {item.index}
                 </span>
-                <span>{t.nav[item.key]}</span>
-                {isActive && (
-                  <span className="pixel-marquee" aria-hidden="true">
-                    <span className="pixel-marquee__dot" />
-                    <span className="pixel-marquee__dot" />
-                    <span className="pixel-marquee__dot" />
-                    <span className="pixel-marquee__dot" />
-                    <span className="pixel-marquee__dot" />
-                  </span>
-                )}
+                <span className="relative pb-1.5">
+                  <span>{t.nav[item.key]}</span>
+                  {isActive && (
+                    <span className="pixel-marquee" aria-hidden="true">
+                      <span className="pixel-marquee__dot" />
+                      <span className="pixel-marquee__dot" />
+                      <span className="pixel-marquee__dot" />
+                      <span className="pixel-marquee__dot" />
+                      <span className="pixel-marquee__dot" />
+                    </span>
+                  )}
+                </span>
               </>
             )}
           </NavLink>
         ))}
       </nav>
 
-      {/* Bottom toggles */}
-      <div className="flex flex-wrap items-center gap-3 border-t-2 border-paper-20 pt-5">
-        <button
-          type="button"
-          onClick={() => {
-            toggleTheme();
-            playToggle(!isDark);
-          }}
-          className="cursor-pointer border-4 border-on-ink px-4 py-2 text-xs font-extrabold uppercase text-on-ink hover:bg-on-ink hover:text-ink"
-        >
-          {isDark ? t.toggles.theme.light : t.toggles.theme.dark}
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleMuted}
-          className="cursor-pointer border-4 border-on-ink px-4 py-2 text-xs font-extrabold uppercase text-on-ink hover:bg-on-ink hover:text-ink"
-        >
-          {muted ? t.toggles.sound.off : t.toggles.sound.on}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            toggleLanguage();
-            playClick();
-          }}
-          className="cursor-pointer border-4 border-on-ink px-4 py-2 text-xs font-extrabold uppercase text-on-ink hover:bg-on-ink hover:text-ink"
-        >
-          {language === "en" ? (
-            <span lang="fa" dir="rtl">
-              فارسی
-            </span>
-          ) : (
-            <span className="pixel-label text-[10px]" {...LATIN_PIXEL_PROPS}>
-              EN
-            </span>
-          )}
-        </button>
+      {/* Bottom drawer footer */}
+      <div className="flex items-center justify-between border-t-2 border-on-wash/20 pt-4">
+        <span className="pixel-label text-[10px] text-on-wash/60" {...LATIN_PIXEL_PROPS}>
+          ATATIII // {language === "en" ? "NAV" : "SYS"}
+        </span>
+        <span className="led led--green led--blink" aria-hidden="true" />
       </div>
     </div>
   );

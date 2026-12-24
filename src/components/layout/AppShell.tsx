@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { ScreenGlitchPulse } from "../fx/ScreenGlitchPulse";
 import { FloatingDock } from "./FloatingDock";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -46,6 +47,8 @@ export function AppShell({ children }: AppShellProps) {
       <Footer />
 
       <FloatingDock />
+
+      <ScreenGlitchPulse />
     </div>
   );
 }

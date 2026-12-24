@@ -187,6 +187,62 @@
   .pixel-scroll-reveal.is-visible {
     animation: pixelStepIn 240ms steps(3, end) var(--reveal-delay, 0ms) both;
   }
+
+  /* ---------- CRT Screen Glitch Pulse overlay (~280ms) ---------- */
+  .screen-glitch-scanlines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(128 128 128 / var(--glitch-scan-alpha, 0.12)) 0 2px,
+      transparent 2px 4px
+    );
+    animation: screenGlitchWash 280ms steps(1, end) 1 both;
+  }
+
+  .screen-glitch-band {
+    position: absolute;
+    inset-inline: 0;
+    opacity: var(--glitch-band-alpha, 0.25);
+    will-change: transform, opacity;
+  }
+
+  .screen-glitch-band--1 {
+    top: 19%;
+    height: 10px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--vibe-accent, #00e5ff) 18%,
+      #00e5ff 64%,
+      transparent 100%
+    );
+    animation: screenGlitchSliceA 280ms steps(1, end) 1 both;
+  }
+
+  .screen-glitch-band--2 {
+    top: 52%;
+    height: 6px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      #ff1e4f 22%,
+      var(--vibe-accent, #ff1e4f) 76%,
+      transparent 100%
+    );
+    animation: screenGlitchSliceB 280ms steps(1, end) 1 both;
+  }
+
+  .screen-glitch-band--3 {
+    top: 78%;
+    height: 8px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      #00e5ff 30%,
+      #ff1e4f 72%,
+      transparent 100%
+    );
+    animation: screenGlitchSliceC 280ms steps(1, end) 1 both;
+  }
 }
 
 /* Pixel utilities must never render Persian in Press Start 2P */
@@ -363,6 +419,35 @@
   }
 }
 
+@keyframes screenGlitchWash {
+  0%   { opacity: 0.9; }
+  35%  { opacity: 0.45; }
+  65%  { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+@keyframes screenGlitchSliceA {
+  0%   { transform: translateX(-2px); opacity: var(--glitch-band-alpha, 0.25); }
+  25%  { transform: translateX(2px) translateY(8vh); opacity: calc(var(--glitch-band-alpha, 0.25) * 1.15); }
+  55%  { transform: translateX(-2px) translateY(-4vh); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.7); }
+  80%  { transform: translateX(1px) translateY(2vh); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.5); }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes screenGlitchSliceB {
+  0%   { transform: translateX(2px); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.85); }
+  30%  { transform: translateX(-2px) translateY(-10vh); opacity: var(--glitch-band-alpha, 0.25); }
+  60%  { transform: translateX(2px) translateY(6vh); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.65); }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes screenGlitchSliceC {
+  0%   { transform: translateX(-1px); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.7); }
+  40%  { transform: translateX(2px) translateY(-14vh); opacity: var(--glitch-band-alpha, 0.25); }
+  72%  { transform: translateX(-2px) translateY(3vh); opacity: calc(var(--glitch-band-alpha, 0.25) * 0.5); }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
 /* ---------- CRT chromatic fringe on large display titles ----------
    Subtle RGB-split shadow, disabled under prefers-reduced-motion. */
 @layer utilities {
@@ -435,5 +520,9 @@
   .pixel-lift:active {
     transition: none;
     transform: none;
+  }
+
+  .screen-glitch-overlay {
+    display: none;
   }
 }

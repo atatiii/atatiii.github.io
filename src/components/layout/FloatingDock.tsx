@@ -1,37 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LATIN_PIXEL_PROPS, useLanguage } from "../../i18n/LanguageContext";
 import { playClick, playHover } from "../../lib/sfx";
+import { GLITCH_PULSE_EVENT } from "../fx/ScreenGlitchPulse";
 
 /**
  * Bottom-end floating pixel dock with 3 controls:
  *   1. Contact link
- *   2. Like/Ping counter persisted in localStorage
+ *   2. Pixel Face Screen-Glitch Pulse trigger (`^_^` → `o_o` / `>_<`)
  *   3. Back-to-Top button
  *
  * Recolors with `--vibe-accent` when a project vibe is active.
  */
 
-const LIKE_KEY = "atatiii-dock-likes";
-const LIKE_MAX = 999;
+type PixelFace = "^_^" | "o_o" | ">_<";
 
-function readLikes(): number {
-  try {
-    const raw = window.localStorage.getItem(LIKE_KEY);
-    const n = raw ? Number.parseInt(raw, 10) : 0;
-    return Number.isFinite(n) && n > 0 ? Math.min(n, LIKE_MAX) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeLikes(n: number): void {
-  try {
-    window.localStorage.setItem(LIKE_KEY, String(Math.min(n, LIKE_MAX)));
-  } catch {
-    // Ignore.
-  }
-}
+const FACE_RESET_MS = 350;
 
 function prefersReducedMotion(): boolean {
   return (
@@ -42,25 +26,39 @@ function prefersReducedMotion(): boolean {
 
 export function FloatingDock() {
   const { language, t } = useLanguage();
-  const [likes, setLikes] = useState<number>(0);
   const [visible, setVisible] = useState(false);
-  const likeLabel = language === "fa" ? `پسند (${likes})` : `Like (${likes})`;
+  const [face, setFace] = useState<PixelFace>("^_^");
+  const altFaceRef = useRef<boolean>(false);
+  const faceTimerRef = useRef<number | null>(null);
+
+  const glitchLabel = language === "fa" ? "پالس گلیچ" : "Glitch Pulse";
 
   useEffect(() => {
-    setLikes(readLikes());
     const onScroll = () => setVisible(window.scrollY > 240);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (faceTimerRef.current !== null) {
+        window.clearTimeout(faceTimerRef.current);
+      }
+    };
   }, []);
 
-  const bumpLikes = () => {
+  const triggerGlitchPulse = () => {
     playClick();
-    setLikes((prev) => {
-      const next = Math.min(prev + 1, LIKE_MAX);
-      writeLikes(next);
-      return next;
-    });
+    altFaceRef.current = !altFaceRef.current;
+    setFace(altFaceRef.current ? "o_o" : ">_<");
+
+    if (faceTimerRef.current !== null) {
+      window.clearTimeout(faceTimerRef.current);
+    }
+    faceTimerRef.current = window.setTimeout(() => {
+      setFace("^_^");
+      faceTimerRef.current = null;
+    }, FACE_RESET_MS);
+
+    window.dispatchEvent(new CustomEvent(GLITCH_PULSE_EVENT));
   };
 
   const backToTop = () => {
@@ -98,27 +96,20 @@ export function FloatingDock() {
         </svg>
       </Link>
 
-      {/* Like / Heart counter */}
+      {/* Pixel Face Screen-Glitch Pulse */}
       <button
         type="button"
-        onClick={bumpLikes}
+        onClick={triggerGlitchPulse}
         onMouseEnter={() => playHover()}
-        aria-label={likeLabel}
-        title={likeLabel}
-        className="pixel-frame pointer-events-auto flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-0.5 bg-page text-ink transition-colors hover:bg-[var(--vibe-accent)] hover:text-on-ink"
+        aria-label={glitchLabel}
+        title={glitchLabel}
+        className="pixel-frame pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center bg-page text-ink transition-colors hover:bg-[var(--vibe-accent)] hover:text-on-ink"
       >
-        <svg viewBox="0 0 16 16" className="pixelated h-4 w-4" fill="currentColor" aria-hidden="true">
-          <rect x="3" y="3" width="3" height="2" />
-          <rect x="10" y="3" width="3" height="2" />
-          <rect x="2" y="4" width="5" height="3" />
-          <rect x="9" y="4" width="5" height="3" />
-          <rect x="2" y="6" width="12" height="2" />
-          <rect x="3" y="8" width="10" height="2" />
-          <rect x="5" y="10" width="6" height="2" />
-          <rect x="7" y="12" width="2" height="2" />
-        </svg>
-        <span className="pixel-label text-[8px] leading-none" {...LATIN_PIXEL_PROPS}>
-          {likes}
+        <span
+          className="pixel-label overflow-visible text-[8px] leading-[1.4] tracking-tight"
+          {...LATIN_PIXEL_PROPS}
+        >
+          {face}
         </span>
       </button>
 

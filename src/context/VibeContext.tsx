@@ -12,18 +12,55 @@ import {
 export interface VibePalette {
   readonly bg: string;
   readonly accent: string;
+  readonly lightBg: string;
+  readonly lightSurface: string;
+  readonly lightAccent: string;
 }
 
 export interface VibeDefinition extends VibePalette {
   readonly slug: string;
 }
 
-/** Four signature project vibes keyed by project slug. */
+/**
+ * Four signature project vibes keyed by project slug.
+ * Actual CSS custom properties (`--vibe-bg`, `--vibe-surface`, `--vibe-accent`)
+ * are resolved in `src/styles/tokens.css` via `html[data-theme="dark"][data-vibe="..."]`
+ * and `html:not([data-theme="dark"])[data-vibe="..."]` so live Light ↔ Dark
+ * toggling switches palettes immediately with zero inline-style conflicts.
+ */
 export const VIBES: Readonly<Record<string, VibeDefinition>> = {
-  "property-manager": { slug: "property-manager", bg: "#053B46", accent: "#F5B700" },
-  wooforge: { slug: "wooforge", bg: "#17162E", accent: "#FF8A00" },
-  "freelance-sniper": { slug: "freelance-sniper", bg: "#0A1410", accent: "#00E676" },
-  "bloodborne-showcase": { slug: "bloodborne-showcase", bg: "#190A10", accent: "#FF1E4F" },
+  "property-manager": {
+    slug: "property-manager",
+    bg: "#053B46",
+    accent: "#F5B700",
+    lightBg: "#E5F3F5",
+    lightSurface: "#F2FAFB",
+    lightAccent: "#0B6E7C",
+  },
+  wooforge: {
+    slug: "wooforge",
+    bg: "#17162E",
+    accent: "#FF8A00",
+    lightBg: "#EEEAFF",
+    lightSurface: "#F7F5FF",
+    lightAccent: "#5B21B6",
+  },
+  "freelance-sniper": {
+    slug: "freelance-sniper",
+    bg: "#0A1410",
+    accent: "#00E676",
+    lightBg: "#E6F6EE",
+    lightSurface: "#F2FBF6",
+    lightAccent: "#047857",
+  },
+  "bloodborne-showcase": {
+    slug: "bloodborne-showcase",
+    bg: "#190A10",
+    accent: "#FF1E4F",
+    lightBg: "#F9ECEF",
+    lightSurface: "#FDF6F7",
+    lightAccent: "#BE123C",
+  },
 } as const;
 
 export interface VibeContextValue {
@@ -44,20 +81,14 @@ function resolveVibe(slug: string | null | undefined): VibeDefinition | null {
   return VIBES[slug] ?? null;
 }
 
-const VIBE_BG_VAR = "--vibe-bg";
-const VIBE_ACCENT_VAR = "--vibe-accent";
 const VIBE_ACTIVE_VAR = "--vibe-active";
 
-function applyVibeVars(vibe: VibeDefinition | null): void {
+function applyVibeAttribute(vibe: VibeDefinition | null): void {
   const root = document.documentElement;
   if (vibe) {
-    root.style.setProperty(VIBE_BG_VAR, vibe.bg);
-    root.style.setProperty(VIBE_ACCENT_VAR, vibe.accent);
     root.style.setProperty(VIBE_ACTIVE_VAR, "1");
     root.setAttribute("data-vibe", vibe.slug);
   } else {
-    root.style.setProperty(VIBE_BG_VAR, "");
-    root.style.setProperty(VIBE_ACCENT_VAR, "");
     root.style.setProperty(VIBE_ACTIVE_VAR, "0");
     root.removeAttribute("data-vibe");
   }
@@ -68,18 +99,15 @@ export function VibeProvider({ children }: { readonly children: ReactNode }) {
   const [lockedVibe, setLockedVibeState] = useState<VibeDefinition | null>(null);
   const activeVibe = lockedVibe ?? hoverVibe;
 
-  // Keep latest vibe in a ref so the cleanup effect doesn't re-run on every change.
   const activeVibeRef = useRef<VibeDefinition | null>(activeVibe);
   activeVibeRef.current = activeVibe;
 
-  // Push vibe vars to <html> whenever the resolved vibe changes.
   useEffect(() => {
-    applyVibeVars(activeVibe);
+    applyVibeAttribute(activeVibe);
   }, [activeVibe]);
 
-  // On unmount, reset vibe vars so we don't leak colors into a subsequent mount.
   useEffect(() => {
-    return () => applyVibeVars(activeVibeRef.current);
+    return () => applyVibeAttribute(activeVibeRef.current);
   }, []);
 
   const setHoverVibe = useCallback((slug: string | null) => {

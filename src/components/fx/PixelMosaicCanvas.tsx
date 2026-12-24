@@ -1,11 +1,15 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "../../lib/theme";
 
 /**
  * Full-viewport ambient mosaic of large (56px) low-contrast tiles that
  * gently shimmer on project detail pages.
  *
  * - Reads `--vibe-accent` from `<html>` so it automatically matches the
- *   locked project palette.
+ *   locked project palette in BOTH Light and Dark modes (re-syncs live
+ *   when toggling Light ↔ Dark).
+ * - Uses crisp, airy low-alpha tiles in Light Mode so backdrops never
+ *   look muddy on soft pastel tints.
  * - Throttled to ~13fps (`75ms` interval) for minimal CPU usage.
  * - Renders a single static frame under `prefers-reduced-motion`.
  */
@@ -59,10 +63,8 @@ function buildTiles(width: number, height: number): MosaicTile[] {
   const tiles: MosaicTile[] = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      // Deterministic pseudo-random distribution so layout stays cohesive on resize.
       const seed = Math.sin(col * 12.9898 + row * 78.233) * 43758.5453;
       const frac = seed - Math.floor(seed);
-      // Only include ~38% of grid cells so the backdrop stays calm and editorial.
       if (frac > 0.38) continue;
       tiles.push({
         col,
@@ -79,6 +81,7 @@ function buildTiles(width: number, height: number): MosaicTile[] {
 
 export function PixelMosaicCanvas({ accentKey }: PixelMosaicCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -90,7 +93,7 @@ export function PixelMosaicCanvas({ accentKey }: PixelMosaicCanvasProps) {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue("--vibe-accent")
         .trim();
-      return hexToRgb(raw) ?? "255, 255, 255";
+      return hexToRgb(raw) ?? (isDark ? "255, 255, 255" : "17, 17, 17");
     };
 
     let accentRgb = readAccentRgb();
@@ -102,10 +105,19 @@ export function PixelMosaicCanvas({ accentKey }: PixelMosaicCanvasProps) {
       ctx.clearRect(0, 0, viewW, viewH);
       for (const tile of tiles) {
         const wave = 0.5 + 0.5 * Math.sin(timeSec * tile.speed + tile.phase);
-        const alpha = Math.min(0.07, tile.baseAlpha + wave * 0.025);
-        ctx.fillStyle = tile.tinted
-          ? `rgba(${accentRgb}, ${alpha.toFixed(4)})`
-          : `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(4)})`;
+        if (isDark) {
+          const alpha = Math.min(0.07, tile.baseAlpha + wave * 0.025);
+          ctx.fillStyle = tile.tinted
+            ? `rgba(${accentRgb}, ${alpha.toFixed(4)})`
+            : `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(4)})`;
+        } else {
+          // Subtle, airy low-contrast tiles on light pastel vibe surfaces
+          const tintedAlpha = Math.min(0.055, tile.baseAlpha * 0.85 + wave * 0.018);
+          const neutralAlpha = Math.min(0.025, tile.baseAlpha * 0.45 + wave * 0.008);
+          ctx.fillStyle = tile.tinted
+            ? `rgba(${accentRgb}, ${tintedAlpha.toFixed(4)})`
+            : `rgba(17, 17, 17, ${neutralAlpha.toFixed(4)})`;
+        }
         ctx.fillRect(
           tile.col * TILE_SIZE,
           tile.row * TILE_SIZE,
@@ -130,7 +142,7 @@ export function PixelMosaicCanvas({ accentKey }: PixelMosaicCanvasProps) {
     resize();
     window.addEventListener("resize", resize);
 
-    // Re-read accent on the next tick in case VibeContext writes styles in a sibling effect.
+    // Re-read accent on next tick in case VibeContext updates data-vibe in a sibling effect.
     const accentSyncId = window.setTimeout(() => {
       accentRgb = readAccentRgb();
       draw(performance.now() / 1000);
@@ -159,7 +171,7 @@ export function PixelMosaicCanvas({ accentKey }: PixelMosaicCanvasProps) {
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(raf);
     };
-  }, [accentKey]);
+  }, [accentKey, isDark]);
 
   return (
     <canvas

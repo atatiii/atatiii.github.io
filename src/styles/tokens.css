@@ -145,10 +145,10 @@ html[data-theme="dark"] {
   --accent-text: #5dadc0;
 }
 
-/* ---------- Full-strength global vibe hijack (UNLAYERED so it overrides :root
-   and html[data-theme="dark"] in both Light and Dark modes) ---------- */
-html[data-vibe],
-html:not([data-theme="dark"])[data-vibe],
+/* ---------- Global project vibe palettes (UNLAYERED so they beat :root
+   and html[data-theme="dark"] under CSS Cascade Layers) ---------- */
+
+/* Dark Mode vibes (deep obsidian/tinted surfaces + neon accents — unchanged) */
 html[data-theme="dark"][data-vibe] {
   color-scheme: dark;
   --surface-page: var(--vibe-bg);
@@ -170,6 +170,76 @@ html[data-theme="dark"][data-vibe] {
   --paper-10: rgb(17 17 17 / 0.1);
   --paper-5: rgb(17 17 17 / 0.05);
   --accent-text: var(--vibe-accent);
+}
+
+html[data-theme="dark"][data-vibe="property-manager"] {
+  --vibe-bg: #053B46;
+  --vibe-accent: #F5B700;
+}
+
+html[data-theme="dark"][data-vibe="wooforge"] {
+  --vibe-bg: #17162E;
+  --vibe-accent: #FF8A00;
+}
+
+html[data-theme="dark"][data-vibe="freelance-sniper"],
+html[data-theme="dark"][data-vibe="freelancesniper"] {
+  --vibe-bg: #0A1410;
+  --vibe-accent: #00E676;
+}
+
+html[data-theme="dark"][data-vibe="bloodborne-showcase"] {
+  --vibe-bg: #190A10;
+  --vibe-accent: #FF1E4F;
+}
+
+/* Light Mode vibes (soft, eye-friendly tinted surfaces + dark ink + deep accents) */
+html:not([data-theme="dark"])[data-vibe] {
+  color-scheme: light;
+  --surface-page: var(--vibe-bg);
+  --surface-soft: var(--vibe-surface, color-mix(in srgb, var(--vibe-bg) 45%, #ffffff));
+  --ink: #111111;
+  --ink-pure: #000000;
+  --ink-muted: #444444;
+  --on-ink: #ffffff;
+  --ink-80: rgb(17 17 17 / 0.8);
+  --ink-60: rgb(17 17 17 / 0.6);
+  --ink-40: rgb(17 17 17 / 0.4);
+  --ink-20: rgb(17 17 17 / 0.2);
+  --ink-10: rgb(17 17 17 / 0.1);
+  --ink-5: rgb(17 17 17 / 0.05);
+  --paper-80: rgb(255 255 255 / 0.8);
+  --paper-60: rgb(255 255 255 / 0.6);
+  --paper-40: rgb(255 255 255 / 0.4);
+  --paper-20: rgb(255 255 255 / 0.2);
+  --paper-10: rgb(255 255 255 / 0.1);
+  --paper-5: rgb(255 255 255 / 0.05);
+  --accent-text: var(--vibe-accent);
+}
+
+html:not([data-theme="dark"])[data-vibe="property-manager"] {
+  --vibe-bg: #E5F3F5;
+  --vibe-surface: #F2FAFB;
+  --vibe-accent: #0B6E7C;
+}
+
+html:not([data-theme="dark"])[data-vibe="wooforge"] {
+  --vibe-bg: #EEEAFF;
+  --vibe-surface: #F7F5FF;
+  --vibe-accent: #5B21B6;
+}
+
+html:not([data-theme="dark"])[data-vibe="freelance-sniper"],
+html:not([data-theme="dark"])[data-vibe="freelancesniper"] {
+  --vibe-bg: #E6F6EE;
+  --vibe-surface: #F2FBF6;
+  --vibe-accent: #047857;
+}
+
+html:not([data-theme="dark"])[data-vibe="bloodborne-showcase"] {
+  --vibe-bg: #F9ECEF;
+  --vibe-surface: #FDF6F7;
+  --vibe-accent: #BE123C;
 }
 
 /* ---------- Persian typography ---------- */

@@ -99,7 +99,7 @@ export function ProjectCard({
         )}
       </div>
 
-      {/* Dark/vibe gradient scrim so foreground text stays legible over artwork */}
+      {/* Dark/tinted gradient scrim so white card text stays crisp over screenshots in BOTH Light & Dark modes */}
       <div
         aria-hidden="true"
         className={[
@@ -108,8 +108,8 @@ export function ProjectCard({
         ].join(" ")}
         style={{
           background: project.screenshot?.lightScrim
-            ? "linear-gradient(to top, color-mix(in srgb, var(--vibe-bg) 72%, #000) 0%, color-mix(in srgb, var(--vibe-bg) 18%, transparent) 44%, transparent 100%)"
-            : "linear-gradient(to top, color-mix(in srgb, var(--vibe-bg) 94%, #000) 0%, color-mix(in srgb, var(--vibe-bg) 62%, transparent) 55%, color-mix(in srgb, var(--vibe-bg) 35%, transparent) 100%)",
+            ? "linear-gradient(to top, rgba(14, 7, 10, 0.88) 0%, rgba(14, 7, 10, 0.28) 46%, rgba(14, 7, 10, 0.06) 100%)"
+            : `linear-gradient(to top, color-mix(in srgb, ${project.accentColor} 88%, #000) 0%, color-mix(in srgb, ${project.accentColor} 58%, transparent) 55%, color-mix(in srgb, ${project.accentColor} 28%, transparent) 100%)`,
         }}
       />
 
@@ -134,12 +134,12 @@ export function ProjectCard({
         >
           {isHovered ? (
             <span
-              className="pixel-label inline-flex items-center gap-1.5 overflow-visible text-[12px] leading-[1.45] text-[var(--vibe-accent)]"
+              className="pixel-label inline-flex items-center gap-1.5 overflow-visible text-[12px] leading-[1.45] text-on-wash dark:text-[var(--vibe-accent)]"
               {...LATIN_PIXEL_PROPS}
             >
-              <span className="inline-block h-1.5 w-1.5 bg-[var(--vibe-accent)]" aria-hidden="true" />
-              <span className="inline-block h-1.5 w-1.5 bg-[var(--vibe-accent)] opacity-60" aria-hidden="true" />
-              <span className="inline-block h-1.5 w-1.5 bg-[var(--vibe-accent)] opacity-30" aria-hidden="true" />
+              <span className="inline-block h-1.5 w-1.5 bg-on-wash dark:bg-[var(--vibe-accent)]" aria-hidden="true" />
+              <span className="inline-block h-1.5 w-1.5 bg-on-wash opacity-60 dark:bg-[var(--vibe-accent)]" aria-hidden="true" />
+              <span className="inline-block h-1.5 w-1.5 bg-on-wash opacity-30 dark:bg-[var(--vibe-accent)]" aria-hidden="true" />
               <ScrambleText text={slugLabel} active={isHovered} duration={320} as="span" />
             </span>
           ) : (
@@ -217,7 +217,7 @@ export function ProjectCard({
           <span
             className={[
               "text-xs font-bold uppercase tracking-wider underline-offset-4 group-hover:underline",
-              isHovered ? "text-[var(--vibe-accent)]" : "text-ink",
+              isHovered ? "text-on-wash dark:text-[var(--vibe-accent)]" : "text-ink",
             ].join(" ")}
           >
             <ScrambleText
